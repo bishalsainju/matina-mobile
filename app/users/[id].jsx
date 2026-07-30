@@ -25,7 +25,8 @@ export default function UserProfile() {
   const [profile, setProfile] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error,   setError]   = useState('')
-  const [acted,   setActed]   = useState(false) // after like/pass, hide buttons
+  const [acted,   setActed]   = useState(false)
+  const [matched, setMatched] = useState(false)
   const [toast,   setToast]   = useState('')
 
   const isFromLikedMe = fromLikedMe === 'true'
@@ -47,8 +48,8 @@ export default function UserProfile() {
     try {
       const res = await api.like(id)
       if (res.matched) {
+        setMatched(true)
         showToast(`It's a match with ${profile.name}! 💕`)
-        setTimeout(() => router.back(), 1800)
       } else {
         showToast(`Liked ${profile.name} ♥`)
         setTimeout(() => router.back(), 1500)
@@ -113,7 +114,14 @@ export default function UserProfile() {
           )}
 
           {/* CTA buttons */}
-          {isFromLikedMe && !acted ? (
+          {isFromLikedMe && matched ? (
+            <TouchableOpacity
+              style={s.msgBtn}
+              onPress={() => router.push(`/chat?id=${profile.user_id}&name=${encodeURIComponent(profile.name)}`)}
+            >
+              <Text style={s.msgBtnText}>💬 Send a message</Text>
+            </TouchableOpacity>
+          ) : isFromLikedMe && !acted ? (
             <View style={s.actionRow}>
               <TouchableOpacity style={s.passBtn} onPress={handlePass}>
                 <Text style={s.passBtnText}>✕  Pass</Text>
@@ -176,7 +184,7 @@ export default function UserProfile() {
           </TouchableOpacity>
         )}
 
-        {isFromLikedMe && !acted && (
+        {isFromLikedMe && !acted && !matched && (
           <View style={[s.actionRow, { marginTop: 8 }]}>
             <TouchableOpacity style={s.passBtn} onPress={handlePass}>
               <Text style={s.passBtnText}>✕  Pass</Text>

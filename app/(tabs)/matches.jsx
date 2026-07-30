@@ -1,4 +1,5 @@
-import { useEffect, useState, useCallback } from 'react'
+import { useState, useCallback } from 'react'
+import { useFocusEffect } from 'expo-router'
 import {
   View, Text, StyleSheet, FlatList, ScrollView,
   TouchableOpacity, ActivityIndicator,
@@ -35,7 +36,7 @@ export default function Matches() {
       .finally(() => setLoading(false))
   }, [])
 
-  useEffect(() => { load() }, [load])
+  useFocusEffect(useCallback(() => { load() }, [load]))
 
   if (loading) return (
     <SafeAreaView style={s.center}>
