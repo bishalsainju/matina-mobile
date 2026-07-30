@@ -20,11 +20,15 @@ function avatarColor(seed) {
 }
 
 export default function UserProfile() {
-  const { id } = useLocalSearchParams()
+  const { id, fromLikedMe } = useLocalSearchParams()
   const router = useRouter()
   const [profile, setProfile] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error,   setError]   = useState('')
+  const [acted,   setActed]   = useState(false) // after like/pass, hide buttons
+  const [toast,   setToast]   = useState('')
+
+  const isFromLikedMe = fromLikedMe === 'true'
 
   useEffect(() => {
     api.userProfile(id)
@@ -32,6 +36,37 @@ export default function UserProfile() {
       .catch(e => setError(e.message))
       .finally(() => setLoading(false))
   }, [id])
+
+  function showToast(msg) {
+    setToast(msg)
+    setTimeout(() => setToast(''), 2500)
+  }
+
+  async function handleLike() {
+    setActed(true)
+    try {
+      const res = await api.like(id)
+      if (res.matched) {
+        showToast(`It's a match with ${profile.name}! 💕`)
+        setTimeout(() => router.back(), 1800)
+      } else {
+        showToast(`Liked ${profile.name} ♥`)
+        setTimeout(() => router.back(), 1500)
+      }
+    } catch {
+      setActed(false)
+    }
+  }
+
+  async function handlePass() {
+    setActed(true)
+    try {
+      await api.pass(id)
+      router.back()
+    } catch {
+      setActed(false)
+    }
+  }
 
   if (loading) return (
     <SafeAreaView style={s.center}>
@@ -51,6 +86,8 @@ export default function UserProfile() {
 
   return (
     <SafeAreaView style={s.root}>
+      {toast ? <View style={s.toast}><Text style={s.toastText}>{toast}</Text></View> : null}
+
       <ScrollView contentContainerStyle={s.scroll}>
         <TouchableOpacity onPress={() => router.back()} style={s.back}>
           <Text style={s.backText}>← Back</Text>
@@ -75,12 +112,24 @@ export default function UserProfile() {
             </View>
           )}
 
-          <TouchableOpacity
-            style={s.msgBtn}
-            onPress={() => router.push(`/chat?id=${profile.user_id}&name=${encodeURIComponent(profile.name)}`)}
-          >
-            <Text style={s.msgBtnText}>💬 Send a message</Text>
-          </TouchableOpacity>
+          {/* CTA buttons */}
+          {isFromLikedMe && !acted ? (
+            <View style={s.actionRow}>
+              <TouchableOpacity style={s.passBtn} onPress={handlePass}>
+                <Text style={s.passBtnText}>✕  Pass</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={s.likeBtn} onPress={handleLike}>
+                <Text style={s.likeBtnText}>♥  Like</Text>
+              </TouchableOpacity>
+            </View>
+          ) : !isFromLikedMe ? (
+            <TouchableOpacity
+              style={s.msgBtn}
+              onPress={() => router.push(`/chat?id=${profile.user_id}&name=${encodeURIComponent(profile.name)}`)}
+            >
+              <Text style={s.msgBtnText}>💬 Send a message</Text>
+            </TouchableOpacity>
+          ) : null}
         </View>
 
         {profile.bio ? (
@@ -118,12 +167,25 @@ export default function UserProfile() {
           </Section>
         )}
 
-        <TouchableOpacity
-          style={s.msgBtnBottom}
-          onPress={() => router.push(`/chat?id=${profile.user_id}&name=${encodeURIComponent(profile.name)}`)}
-        >
-          <Text style={s.msgBtnText}>💬 Send a message to {profile.name.split(' ')[0]}</Text>
-        </TouchableOpacity>
+        {!isFromLikedMe && (
+          <TouchableOpacity
+            style={s.msgBtnBottom}
+            onPress={() => router.push(`/chat?id=${profile.user_id}&name=${encodeURIComponent(profile.name)}`)}
+          >
+            <Text style={s.msgBtnText}>💬 Send a message to {profile.name.split(' ')[0]}</Text>
+          </TouchableOpacity>
+        )}
+
+        {isFromLikedMe && !acted && (
+          <View style={[s.actionRow, { marginTop: 8 }]}>
+            <TouchableOpacity style={s.passBtn} onPress={handlePass}>
+              <Text style={s.passBtnText}>✕  Pass</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={s.likeBtn} onPress={handleLike}>
+              <Text style={s.likeBtnText}>♥  Like</Text>
+            </TouchableOpacity>
+          </View>
+        )}
       </ScrollView>
     </SafeAreaView>
   )
@@ -151,6 +213,8 @@ const s = StyleSheet.create({
   root:         { flex: 1, backgroundColor: colors.bg },
   center:       { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, backgroundColor: colors.bg },
   scroll:       { padding: 20, paddingBottom: 60 },
+  toast:        { position: 'absolute', top: 60, alignSelf: 'center', backgroundColor: 'rgba(0,0,0,0.78)', paddingHorizontal: 20, paddingVertical: 10, borderRadius: 20, zIndex: 999 },
+  toastText:    { color: '#fff', fontWeight: '600', fontSize: 14 },
   back:         { marginBottom: 20 },
   backText:     { fontSize: 15, color: colors.primary, fontWeight: '600' },
   errorText:    { fontSize: 15, color: colors.fg3, marginTop: 12 },
@@ -163,6 +227,11 @@ const s = StyleSheet.create({
   intents:      { flexDirection: 'row', gap: 8, flexWrap: 'wrap', justifyContent: 'center', marginBottom: 16 },
   intentChip:   { backgroundColor: colors.primaryLight, borderRadius: 99, paddingHorizontal: 12, paddingVertical: 5 },
   intentText:   { fontSize: 13, color: colors.primaryDark, fontWeight: '600' },
+  actionRow:    { flexDirection: 'row', gap: 12, width: '100%', marginTop: 4 },
+  passBtn:      { flex: 1, paddingVertical: 14, borderRadius: 12, borderWidth: 1.5, borderColor: '#EF4444', alignItems: 'center', backgroundColor: '#FFF5F5' },
+  passBtnText:  { color: '#EF4444', fontWeight: '700', fontSize: 15 },
+  likeBtn:      { flex: 1, paddingVertical: 14, borderRadius: 12, backgroundColor: colors.primary, alignItems: 'center' },
+  likeBtnText:  { color: '#fff', fontWeight: '700', fontSize: 15 },
   msgBtn:       { backgroundColor: colors.primary, borderRadius: 12, paddingHorizontal: 28, paddingVertical: 13, marginTop: 4 },
   msgBtnBottom: { backgroundColor: colors.primary, borderRadius: 12, padding: 16, alignItems: 'center', marginTop: 8 },
   msgBtnText:   { color: '#fff', fontWeight: '700', fontSize: 15 },
