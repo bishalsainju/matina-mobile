@@ -1,10 +1,10 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useCallback } from 'react'
 import {
   View, Text, StyleSheet, TouchableOpacity,
   FlatList, ActivityIndicator, useWindowDimensions, Alert,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { useRouter } from 'expo-router'
+import { useRouter, useFocusEffect } from 'expo-router'
 import { api } from '../../src/api'
 import { colors } from '../../src/colors'
 
@@ -88,7 +88,7 @@ export default function LikedMe() {
       .finally(() => setLoading(false))
   }, [])
 
-  useEffect(() => { load() }, [load])
+  useFocusEffect(useCallback(() => { load() }, [load]))
 
   function showToast(msg) {
     setToast(msg)
