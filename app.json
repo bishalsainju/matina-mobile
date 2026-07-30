@@ -31,6 +31,12 @@
         "projectId": "106b2ef6-a371-4aa3-aec2-3a8291e41837"
       }
     },
-    "owner": "bishalsainju8848"
+    "owner": "bishalsainju8848",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/106b2ef6-a371-4aa3-aec2-3a8291e41837"
+    }
   }
 }

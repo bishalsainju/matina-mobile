@@ -130,19 +130,25 @@ export default function Discover() {
     const profile = profiles[index]
     if (!profile) return
 
-    const dir = action === 'like' ? SCREEN_W * 1.5 : -SCREEN_W * 1.5
-    Animated.timing(pan, { toValue: { x: dir, y: 0 }, duration: 200, useNativeDriver: false }).start(async () => {
+    const dir = action === 'pass' ? -SCREEN_W * 1.5 : SCREEN_W * 1.5
+    Animated.timing(pan, { toValue: { x: dir, y: action === 'super_like' ? -SCREEN_W : 0 }, duration: 200, useNativeDriver: false }).start(async () => {
       pan.setValue({ x: 0, y: 0 })
       setHistory(h => [...h, { profile, index }])
       setIndex(i => i + 1)
       bumpDaily()
-      if (action === 'like') {
+      if (action === 'pass') {
+        try { await api.pass(profile.user_id) } catch {}
+      } else if (action === 'super_like') {
         try {
-          const res = await api.like(profile.user_id)
-          if (res.match) showToast("It's a match! 💕")
+          const res = await api.superLike(profile.user_id)
+          if (res.matched) showToast("It's a match! 💕")
+          else showToast('Super liked! ⭐')
         } catch {}
       } else {
-        try { await api.pass(profile.user_id) } catch {}
+        try {
+          const res = await api.like(profile.user_id)
+          if (res.matched) showToast("It's a match! 💕")
+        } catch {}
       }
     })
   }
@@ -242,9 +248,10 @@ export default function Discover() {
 
       {/* Buttons */}
       <View style={s.buttons}>
-        <ActionBtn emoji="↩️" onPress={undo}                          color={colors.amber} />
-        <ActionBtn emoji="✕"  onPress={() => commitSwipe('pass')}     color="#EF4444"     size />
-        <ActionBtn emoji="♥"  onPress={() => commitSwipe('like')}     color={colors.primary} size />
+        <ActionBtn emoji="↺"  onPress={undo}                               color={colors.amber} />
+        <ActionBtn emoji="✕"  onPress={() => commitSwipe('pass')}          color="#EF4444"      size />
+        <ActionBtn emoji="⭐" onPress={() => commitSwipe('super_like')}    color="#F59E0B"      />
+        <ActionBtn emoji="♥"  onPress={() => commitSwipe('like')}          color={colors.primary} size />
       </View>
 
       {/* Filter Modal */}

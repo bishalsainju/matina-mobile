@@ -17,7 +17,8 @@ export default function TabsLayout() {
         tabBarLabelStyle: { fontSize: 11, fontWeight: '600' },
       }}
     >
-      <Tabs.Screen name="discover" options={{ title: 'Discover', tabBarIcon: ({ color }) => <TabIcon emoji="🔥" color={color} /> }} />
+      <Tabs.Screen name="discover"  options={{ title: 'Discover', tabBarIcon: ({ color }) => <TabIcon emoji="🔥" color={color} /> }} />
+      <Tabs.Screen name="liked-me" options={{ title: 'Likes',    tabBarIcon: ({ color }) => <TabIcon emoji="⭐" color={color} /> }} />
       <Tabs.Screen name="matches"  options={{ title: 'Matches',  tabBarIcon: ({ color }) => <TabIcon emoji="💕" color={color} /> }} />
       <Tabs.Screen name="profile"  options={{ title: 'Profile',  tabBarIcon: ({ color }) => <TabIcon emoji="👤" color={color} /> }} />
     </Tabs>
