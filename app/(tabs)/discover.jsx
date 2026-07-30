@@ -2,6 +2,7 @@ import { useEffect, useState, useRef } from 'react'
 import {
   View, Text, StyleSheet, PanResponder, Animated,
   TouchableOpacity, ActivityIndicator, Dimensions, ScrollView,
+  Modal, TextInput, Switch,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import AsyncStorage from '@react-native-async-storage/async-storage'
@@ -12,6 +13,9 @@ const SCREEN_W   = Dimensions.get('window').width
 const SWIPE_THRESHOLD = SCREEN_W * 0.3
 const DAILY_LIMIT    = 10
 const TODAY = () => new Date().toISOString().slice(0, 10)
+
+const LOCATION_SCOPES = ['everywhere', 'country', 'state', 'city']
+const SCOPE_LABELS = { everywhere: 'Everywhere', country: 'My Country', state: 'My State', city: 'My City' }
 
 function avatarGradient(seed) {
   const h = parseInt(seed) || 30
@@ -25,17 +29,38 @@ export default function Discover() {
   const [toast,    setToast]      = useState('')
   const [dailyCount, setDailyCount] = useState(0)
   const [history,  setHistory]    = useState([])
+  const [showFilters, setShowFilters] = useState(false)
+
+  // filter state
+  const [locationScope, setLocationScope] = useState('everywhere')
+  const [filterCity,    setFilterCity]    = useState('')
+  const [filterState,   setFilterState]   = useState('')
+  const [filterCountry, setFilterCountry] = useState('')
+  const [verifiedOnly,  setVerifiedOnly]  = useState(false)
+
+  // draft filter state (edited in modal, committed on Apply)
+  const [draftScope,   setDraftScope]   = useState('everywhere')
+  const [draftCity,    setDraftCity]    = useState('')
+  const [draftState,   setDraftState]   = useState('')
+  const [draftCountry, setDraftCountry] = useState('')
+  const [draftVerified, setDraftVerified] = useState(false)
 
   const pan  = useRef(new Animated.ValueXY()).current
   const tilt = pan.x.interpolate({ inputRange: [-SCREEN_W, 0, SCREEN_W], outputRange: ['-12deg', '0deg', '12deg'] })
 
-  useEffect(() => { loadProfiles() }, [])
+  useEffect(() => { loadProfiles() }, [locationScope, filterCity, filterState, filterCountry, verifiedOnly])
 
   async function loadProfiles() {
     setLoading(true)
     try {
-      const data = await api.discover({ location_scope: 'everywhere' })
+      const params = { location_scope: locationScope }
+      if (filterCity)    params.filter_city    = filterCity
+      if (filterState)   params.filter_state   = filterState
+      if (filterCountry) params.filter_country = filterCountry
+      if (verifiedOnly)  params.verified_only  = 'true'
+      const data = await api.discover(params)
       setProfiles(data)
+      setIndex(0)
     } catch (e) {
       showToast('Could not load profiles')
     } finally {
@@ -60,6 +85,32 @@ export default function Discover() {
   function showToast(msg) {
     setToast(msg)
     setTimeout(() => setToast(''), 2500)
+  }
+
+  function openFilters() {
+    setDraftScope(locationScope)
+    setDraftCity(filterCity)
+    setDraftState(filterState)
+    setDraftCountry(filterCountry)
+    setDraftVerified(verifiedOnly)
+    setShowFilters(true)
+  }
+
+  function applyFilters() {
+    setLocationScope(draftScope)
+    setFilterCity(draftCity.trim())
+    setFilterState(draftState.trim())
+    setFilterCountry(draftCountry.trim())
+    setVerifiedOnly(draftVerified)
+    setShowFilters(false)
+  }
+
+  function resetFilters() {
+    setDraftScope('everywhere')
+    setDraftCity('')
+    setDraftState('')
+    setDraftCountry('')
+    setDraftVerified(false)
   }
 
   const panResponder = useRef(PanResponder.create({
@@ -103,6 +154,8 @@ export default function Discover() {
     await AsyncStorage.setItem('nh_daily', JSON.stringify({ date: TODAY(), count }))
   }
 
+  const hasActiveFilters = locationScope !== 'everywhere' || filterCity || filterState || filterCountry || verifiedOnly
+
   if (loading) return (
     <SafeAreaView style={s.center}>
       <ActivityIndicator size="large" color={colors.primary} />
@@ -133,7 +186,7 @@ export default function Discover() {
     </SafeAreaView>
   )
 
-  const [c1, c2] = avatarGradient(profile.avatar_seed)
+  const [c1] = avatarGradient(profile.avatar_seed)
 
   return (
     <SafeAreaView style={s.root}>
@@ -141,7 +194,12 @@ export default function Discover() {
 
       <View style={s.header}>
         <Text style={s.logo}>NepHearts</Text>
-        <Text style={s.counter}>{dailyCount}/{DAILY_LIMIT} swipes</Text>
+        <View style={s.headerRight}>
+          <Text style={s.counter}>{dailyCount}/{DAILY_LIMIT}</Text>
+          <TouchableOpacity onPress={openFilters} style={[s.filterBtn, hasActiveFilters && s.filterBtnActive]}>
+            <Text style={[s.filterIcon, hasActiveFilters && { color: '#fff' }]}>⚙</Text>
+          </TouchableOpacity>
+        </View>
       </View>
 
       {/* Card */}
@@ -149,14 +207,12 @@ export default function Discover() {
         style={[s.card, { transform: [{ translateX: pan.x }, { translateY: pan.y }, { rotate: tilt }] }]}
         {...panResponder.panHandlers}
       >
-        {/* Avatar area */}
         <View style={[s.photo, { backgroundColor: c1 }]}>
           <View style={s.avatarInner}>
             <Text style={s.avatarInitial}>{(profile.name || '?')[0]}</Text>
           </View>
           {profile.is_verified ? <View style={s.verifiedBadge}><Text style={{ color: '#fff', fontSize: 12, fontWeight: '800' }}>✓</Text></View> : null}
 
-          {/* Like / Pass overlays */}
           <Animated.View style={[s.likeOverlay, { opacity: pan.x.interpolate({ inputRange: [0, SWIPE_THRESHOLD], outputRange: [0, 1] }) }]}>
             <Text style={s.likeText}>LIKE 💚</Text>
           </Animated.View>
@@ -165,7 +221,6 @@ export default function Discover() {
           </Animated.View>
         </View>
 
-        {/* Info */}
         <ScrollView style={s.info} contentContainerStyle={s.infoContent} scrollEventThrottle={16}>
           <Text style={s.name}>{profile.name}{profile.age ? `, ${profile.age}` : ''}</Text>
           {profile.city ? <Text style={s.location}>📍 {profile.city}</Text> : null}
@@ -186,6 +241,82 @@ export default function Discover() {
         <ActionBtn emoji="✕"  onPress={() => commitSwipe('pass')}     color="#EF4444"     size />
         <ActionBtn emoji="♥"  onPress={() => commitSwipe('like')}     color={colors.primary} size />
       </View>
+
+      {/* Filter Modal */}
+      <Modal visible={showFilters} animationType="slide" transparent presentationStyle="overFullScreen">
+        <View style={s.modalOverlay}>
+          <View style={s.modalSheet}>
+            <View style={s.modalHeader}>
+              <Text style={s.modalTitle}>Filters</Text>
+              <TouchableOpacity onPress={() => setShowFilters(false)}>
+                <Text style={s.modalClose}>✕</Text>
+              </TouchableOpacity>
+            </View>
+
+            <ScrollView contentContainerStyle={s.modalBody}>
+              {/* Location scope */}
+              <Text style={s.filterLabel}>Location</Text>
+              <View style={s.scopeRow}>
+                {LOCATION_SCOPES.map(scope => (
+                  <TouchableOpacity
+                    key={scope}
+                    style={[s.scopeBtn, draftScope === scope && s.scopeBtnActive]}
+                    onPress={() => setDraftScope(scope)}
+                  >
+                    <Text style={[s.scopeBtnText, draftScope === scope && s.scopeBtnTextActive]}>
+                      {SCOPE_LABELS[scope]}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+
+              {/* Explicit location text filters */}
+              <Text style={[s.filterLabel, { marginTop: 16 }]}>Filter by specific location</Text>
+              <TextInput
+                style={s.textInput}
+                placeholder="City (e.g. Kathmandu)"
+                placeholderTextColor={colors.fg3}
+                value={draftCity}
+                onChangeText={setDraftCity}
+              />
+              <TextInput
+                style={s.textInput}
+                placeholder="State / Province"
+                placeholderTextColor={colors.fg3}
+                value={draftState}
+                onChangeText={setDraftState}
+              />
+              <TextInput
+                style={s.textInput}
+                placeholder="Country (e.g. Nepal)"
+                placeholderTextColor={colors.fg3}
+                value={draftCountry}
+                onChangeText={setDraftCountry}
+              />
+
+              {/* Verified only */}
+              <View style={s.switchRow}>
+                <Text style={s.switchLabel}>Verified profiles only</Text>
+                <Switch
+                  value={draftVerified}
+                  onValueChange={setDraftVerified}
+                  trackColor={{ true: colors.primary }}
+                  thumbColor="#fff"
+                />
+              </View>
+            </ScrollView>
+
+            <View style={s.modalFooter}>
+              <TouchableOpacity style={s.resetBtn} onPress={resetFilters}>
+                <Text style={s.resetBtnText}>Reset</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={s.applyBtn} onPress={applyFilters}>
+                <Text style={s.applyBtnText}>Apply</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   )
 }
@@ -206,8 +337,12 @@ const s = StyleSheet.create({
   root:        { flex: 1, backgroundColor: colors.bg },
   center:      { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, backgroundColor: colors.bg },
   header:      { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 20, paddingVertical: 12 },
+  headerRight: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   logo:        { fontSize: 22, fontWeight: '800', color: colors.primary },
   counter:     { fontSize: 13, color: colors.fg3 },
+  filterBtn:   { width: 34, height: 34, borderRadius: 17, borderWidth: 1.5, borderColor: colors.border, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.card },
+  filterBtnActive: { backgroundColor: colors.primary, borderColor: colors.primary },
+  filterIcon:  { fontSize: 16, color: colors.fg2 },
   card:        { flex: 1, marginHorizontal: 16, marginBottom: 8, borderRadius: 20, backgroundColor: colors.card, overflow: 'hidden', shadowColor: '#000', shadowOpacity: 0.1, shadowRadius: 20, elevation: 6 },
   photo:       { height: '58%', alignItems: 'center', justifyContent: 'center', position: 'relative' },
   avatarInner: { width: 100, height: 100, borderRadius: 50, backgroundColor: 'rgba(255,255,255,0.3)', alignItems: 'center', justifyContent: 'center' },
@@ -236,4 +371,26 @@ const s = StyleSheet.create({
   oosBody:     { fontSize: 14, color: colors.fg3, textAlign: 'center', marginBottom: 24 },
   upgradeBtn:  { backgroundColor: colors.primary, borderRadius: 12, paddingHorizontal: 32, paddingVertical: 14 },
   upgradeBtnText: { color: '#fff', fontWeight: '700', fontSize: 16 },
+
+  // Filter modal
+  modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end' },
+  modalSheet:   { backgroundColor: colors.bg, borderTopLeftRadius: 24, borderTopRightRadius: 24, maxHeight: '85%' },
+  modalHeader:  { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 20, borderBottomWidth: 1, borderBottomColor: colors.border },
+  modalTitle:   { fontSize: 18, fontWeight: '800', color: colors.fg1 },
+  modalClose:   { fontSize: 18, color: colors.fg3, fontWeight: '600' },
+  modalBody:    { padding: 20 },
+  filterLabel:  { fontSize: 13, fontWeight: '700', color: colors.fg3, textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 10 },
+  scopeRow:     { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  scopeBtn:     { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 99, borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.card },
+  scopeBtnActive: { backgroundColor: colors.primary, borderColor: colors.primary },
+  scopeBtnText: { fontSize: 13, fontWeight: '600', color: colors.fg2 },
+  scopeBtnTextActive: { color: '#fff' },
+  textInput:    { borderWidth: 1.5, borderColor: colors.border, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 10, fontSize: 15, color: colors.fg1, backgroundColor: colors.card, marginBottom: 10 },
+  switchRow:    { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 14, borderTopWidth: 1, borderTopColor: colors.border, marginTop: 6 },
+  switchLabel:  { fontSize: 15, fontWeight: '600', color: colors.fg1 },
+  modalFooter:  { flexDirection: 'row', gap: 12, padding: 20, borderTopWidth: 1, borderTopColor: colors.border },
+  resetBtn:     { flex: 1, borderWidth: 1.5, borderColor: colors.border, borderRadius: 12, paddingVertical: 14, alignItems: 'center', backgroundColor: colors.card },
+  resetBtnText: { fontSize: 15, fontWeight: '700', color: colors.fg2 },
+  applyBtn:     { flex: 2, backgroundColor: colors.primary, borderRadius: 12, paddingVertical: 14, alignItems: 'center' },
+  applyBtnText: { fontSize: 15, fontWeight: '700', color: '#fff' },
 })

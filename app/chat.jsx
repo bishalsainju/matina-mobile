@@ -66,10 +66,10 @@ export default function Chat() {
           contentContainerStyle={{ padding: 16, gap: 8 }}
           onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: false })}
           renderItem={({ item }) => {
-            const mine = item.from_user_id === myId
+            const mine = item.sender_id === myId
             return (
               <View style={[s.bubble, mine ? s.mine : s.theirs]}>
-                <Text style={[s.bubbleText, mine && { color: '#fff' }]}>{item.text}</Text>
+                <Text style={[s.bubbleText, mine && { color: '#fff' }]}>{item.content}</Text>
               </View>
             )
           }}
