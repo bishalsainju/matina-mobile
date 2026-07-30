@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
 
-const BASE = 'http://localhost:3001/api'
+const BASE = 'https://apply-swap-induced-euro.trycloudflare.com/api'
 
 async function req(method, path, body) {
   const token = await AsyncStorage.getItem('nh_token')
