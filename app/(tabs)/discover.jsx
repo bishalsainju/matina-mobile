@@ -113,12 +113,15 @@ export default function Discover() {
     setDraftVerified(false)
   }
 
+  // Keep a ref so the PanResponder (created once) always calls the latest commitSwipe
+  const commitSwipeRef = useRef(null)
+
   const panResponder = useRef(PanResponder.create({
     onStartShouldSetPanResponder: () => true,
     onPanResponderMove: Animated.event([null, { dx: pan.x, dy: pan.y }], { useNativeDriver: false }),
     onPanResponderRelease: (_, { dx }) => {
-      if (dx > SWIPE_THRESHOLD)       commitSwipe('like')
-      else if (dx < -SWIPE_THRESHOLD) commitSwipe('pass')
+      if (dx > SWIPE_THRESHOLD)       commitSwipeRef.current?.('like')
+      else if (dx < -SWIPE_THRESHOLD) commitSwipeRef.current?.('pass')
       else Animated.spring(pan, { toValue: { x: 0, y: 0 }, useNativeDriver: false }).start()
     },
   })).current
@@ -143,6 +146,8 @@ export default function Discover() {
       }
     })
   }
+  // Update every render so panResponder always calls the latest closure
+  commitSwipeRef.current = commitSwipe
 
   async function undo() {
     if (history.length === 0) return showToast('Nothing to undo')
