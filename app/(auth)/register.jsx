@@ -1,12 +1,15 @@
 import { useState } from 'react'
 import {
   View, Text, TextInput, TouchableOpacity,
-  StyleSheet, KeyboardAvoidingView, Platform, ScrollView, Alert,
+  StyleSheet, KeyboardAvoidingView, Platform, ScrollView, Alert, Image,
 } from 'react-native'
+import { LinearGradient } from 'expo-linear-gradient'
 import { useRouter } from 'expo-router'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { api } from '../../src/api'
 import { colors } from '../../src/colors'
+import { F } from '../../src/fonts'
+import SocialButtons from '../../src/SocialButtons'
 
 export default function Register() {
   const router = useRouter()
@@ -19,9 +22,9 @@ export default function Register() {
     if (!name || !email || !password) return Alert.alert('Fill in all fields')
     setLoading(true)
     try {
-      const { token } = await api.register({ name, email, password })
+      const { token } = await api.register({ name, email, password, age: 0 })
       await AsyncStorage.setItem('nh_token', token)
-      router.replace('/(tabs)/discover')
+      router.replace({ pathname: '/onboarding', params: { name } })
     } catch (e) {
       Alert.alert('Registration failed', e.message)
     } finally {
@@ -29,13 +32,43 @@ export default function Register() {
     }
   }
 
-  return (
-    <KeyboardAvoidingView style={s.root} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView contentContainerStyle={s.scroll} keyboardShouldPersistTaps="handled">
-        <Text style={s.logo}>NepHearts</Text>
-        <Text style={s.tagline}>Create your account</Text>
+  async function handleSocialAuth({ provider, token, name: socialName, email: socialEmail }) {
+    setLoading(true)
+    try {
+      const res = await api.socialAuth({ provider, token, name: socialName, email: socialEmail })
+      await AsyncStorage.setItem('nh_token', res.token)
+      if (res.isNew) {
+        router.replace({ pathname: '/onboarding', params: { name: res.name || socialName || '' } })
+      } else {
+        router.replace('/(tabs)/discover')
+      }
+    } catch (e) {
+      Alert.alert('Sign-up failed', e.message)
+    } finally {
+      setLoading(false)
+    }
+  }
 
-        <View style={s.card}>
+  return (
+    <KeyboardAvoidingView style={s.root} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+      <ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled" bounces={false}>
+
+        {/* Gradient hero */}
+        <LinearGradient
+          colors={['#FF7A59', '#FF4D6D', '#C22A48']}
+          start={{ x: 0.1, y: 0 }}
+          end={{ x: 0.9, y: 1 }}
+          style={s.hero}
+        >
+          <Image source={require('../../assets/logo-mark.png')} style={s.logoMark} />
+          <Text style={s.logoText}>Matina</Text>
+          <Text style={s.tagline}>— Start Your Journey —</Text>
+        </LinearGradient>
+
+        {/* Form card */}
+        <View style={s.sheet}>
+          <Text style={s.sheetTitle}>Create account</Text>
+
           <Text style={s.label}>Name</Text>
           <TextInput
             style={s.input}
@@ -66,30 +99,48 @@ export default function Register() {
             placeholderTextColor={colors.fg3}
           />
 
-          <TouchableOpacity style={s.btn} onPress={submit} disabled={loading}>
+          <TouchableOpacity style={[s.btn, loading && { opacity: 0.6 }]} onPress={submit} disabled={loading}>
             <Text style={s.btnText}>{loading ? 'Creating account…' : 'Create account'}</Text>
           </TouchableOpacity>
 
+          <SocialButtons onAuth={handleSocialAuth} loading={loading} />
+
           <TouchableOpacity onPress={() => router.back()} style={s.link}>
-            <Text style={s.linkText}>Already have an account? <Text style={s.linkBold}>Sign in</Text></Text>
+            <Text style={s.linkText}>Already have an account?{'  '}<Text style={s.linkBold}>Sign in</Text></Text>
           </TouchableOpacity>
         </View>
+
       </ScrollView>
     </KeyboardAvoidingView>
   )
 }
 
 const s = StyleSheet.create({
-  root:     { flex: 1, backgroundColor: colors.bg },
-  scroll:   { flexGrow: 1, justifyContent: 'center', padding: 24 },
-  logo:     { fontWeight: '800', fontSize: 36, color: colors.primary, textAlign: 'center', marginBottom: 6 },
-  tagline:  { fontSize: 14, color: colors.fg3, textAlign: 'center', marginBottom: 32 },
-  card:     { backgroundColor: colors.card, borderRadius: 16, padding: 24, shadowColor: '#000', shadowOpacity: 0.06, shadowRadius: 12, elevation: 3 },
-  label:    { fontSize: 13, fontWeight: '600', color: colors.fg2, marginBottom: 6 },
-  input:    { borderWidth: 1.5, borderColor: colors.border, borderRadius: 10, padding: 12, fontSize: 15, color: colors.fg1, marginBottom: 16 },
-  btn:      { backgroundColor: colors.primary, borderRadius: 12, padding: 16, alignItems: 'center', marginTop: 4 },
-  btnText:  { color: '#fff', fontWeight: '700', fontSize: 16 },
-  link:     { marginTop: 20, alignItems: 'center' },
-  linkText: { color: colors.fg3, fontSize: 14 },
-  linkBold: { color: colors.primary, fontWeight: '700' },
+  root: { flex: 1, backgroundColor: colors.card },
+
+  hero: {
+    paddingTop: 64, paddingBottom: 48,
+    alignItems: 'center', gap: 8,
+  },
+  logoMark: { width: 68, height: 68, marginBottom: 4 },
+  logoText: { fontSize: 34, fontWeight: '800', fontFamily: F.extrabold, color: '#fff', letterSpacing: 0.5 },
+  tagline:  { fontSize: 13, fontFamily: F.regular, color: 'rgba(255,255,255,0.85)', letterSpacing: 0.8 },
+
+  sheet:      { flex: 1, backgroundColor: colors.card, borderTopLeftRadius: 28, borderTopRightRadius: 28, marginTop: -24, padding: 28, paddingTop: 32 },
+  sheetTitle: { fontSize: 24, fontWeight: '700', fontFamily: F.bold, color: colors.fg1, marginBottom: 24 },
+
+  label: { fontSize: 13, fontWeight: '600', fontFamily: F.semibold, color: colors.fg2, marginBottom: 6 },
+  input: {
+    borderWidth: 1.5, borderColor: colors.border, borderRadius: 12,
+    paddingHorizontal: 14, paddingVertical: 13, fontSize: 15,
+    fontFamily: F.regular, color: colors.fg1,
+    backgroundColor: colors.sunken, marginBottom: 16,
+  },
+
+  btn:     { backgroundColor: colors.primary, borderRadius: 14, paddingVertical: 16, alignItems: 'center', marginTop: 4, shadowColor: colors.primary, shadowOpacity: 0.35, shadowRadius: 10, elevation: 4 },
+  btnText: { color: '#fff', fontWeight: '700', fontFamily: F.bold, fontSize: 16 },
+
+  link:     { marginTop: 22, alignItems: 'center' },
+  linkText: { color: colors.fg3, fontSize: 14, fontFamily: F.regular },
+  linkBold: { color: colors.primary, fontWeight: '700', fontFamily: F.bold },
 })

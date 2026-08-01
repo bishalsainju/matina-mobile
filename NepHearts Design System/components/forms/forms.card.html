@@ -1,0 +1,28 @@
+<!-- @dsCard group="Components" viewport="700x320" name="Forms" subtitle="Input, Select, Checkbox, Radio, Switch" -->
+<html><head><link rel="stylesheet" href="../../styles.css"><script src="../../_ds_bundle.js"></script></head>
+<body style="margin:0;font-family:var(--font-body);background:var(--surface-card);padding:24px;box-sizing:border-box">
+<div id="root"></div>
+<script type="text/babel">
+const { Input, Select, Checkbox, Radio, Switch } = window.NepHeartsDesignSystem_f8770a;
+function Demo(){
+  const [c,setC]=React.useState(true);
+  const [r,setR]=React.useState('women');
+  const [s,setS]=React.useState(true);
+  return (
+  <div style={{display:'flex',gap:32}}>
+    <div style={{display:'flex',flexDirection:'column',gap:14,width:220}}>
+      <Input label="Email" placeholder="you@example.com"/>
+      <Select label="Home district" options={['Kathmandu','Pokhara','Chitwan']}/>
+    </div>
+    <div style={{display:'flex',flexDirection:'column',gap:14}}>
+      <Checkbox label="I agree to the terms" checked={c} onChange={setC}/>
+      <Radio label="Women" checked={r==='women'} onChange={()=>setR('women')}/>
+      <Radio label="Men" checked={r==='men'} onChange={()=>setR('men')}/>
+      <div style={{display:'flex',alignItems:'center',gap:10}}><Switch checked={s} onChange={setS}/><span style={{fontSize:'var(--text-sm)',color:'var(--text-body)'}}>Show me on Discovery</span></div>
+    </div>
+  </div>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<Demo/>);
+</script>
+</body></html>

@@ -1,0 +1,42 @@
+<!-- @dsCard group="Components" viewport="700x460" name="Core" subtitle="Button, IconButton, Card, Badge, Tag, Avatar" -->
+<html><head><link rel="stylesheet" href="../../styles.css"><script src="../../_ds_bundle.js"></script>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script></head>
+<body style="margin:0;font-family:var(--font-body);background:var(--surface-sunken);padding:24px;box-sizing:border-box">
+<div id="root"></div>
+<script type="text/babel">
+const { Button, IconButton, Card, Badge, Tag, Avatar } = window.NepHeartsDesignSystem_f8770a;
+const Heart = (p) => <svg width={p.size||18} height={p.size||18} viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.8-10-9.3C.5 8.2 2.3 4.5 6 4.5c2 0 3.6 1.1 4.5 2.7C11.4 5.6 13 4.5 15 4.5c3.7 0 5.5 3.7 4 7.2C19.5 16.2 12 21 12 21z"/></svg>;
+const X = (p) => <svg width={p.size||18} height={p.size||18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 6L6 18M6 6l12 12"/></svg>;
+function Demo(){
+  const [tag,setTag]=React.useState(true);
+  return (
+  <div style={{display:'flex',flexDirection:'column',gap:20}}>
+    <div style={{display:'flex',gap:12,alignItems:'center'}}>
+      <Button variant="primary">Send a message</Button>
+      <Button variant="secondary">View profile</Button>
+      <Button variant="outline">Not now</Button>
+    </div>
+    <div style={{display:'flex',gap:12,alignItems:'center'}}>
+      <IconButton icon={<X size={18}/>} variant="ghost" label="Pass"/>
+      <IconButton icon={<Heart size={20}/>} variant="primary" label="Like"/>
+      <Avatar name="Sujata K." online size={52}/>
+      <Avatar name="Bikash T." size={52}/>
+      <Badge tone="primary">3 new</Badge>
+      <Badge tone="success">Online</Badge>
+      <Badge tone="navy">Verified</Badge>
+    </div>
+    <div style={{display:'flex',gap:10}}>
+      <Tag selected={tag} onClick={()=>setTag(!tag)}>Hiking</Tag>
+      <Tag>Cooking</Tag>
+      <Tag>Dashain</Tag>
+    </div>
+    <Card style={{maxWidth:320}}>
+      <div style={{fontWeight:600,color:'var(--text-heading)',marginBottom:6}}>Your interests</div>
+      <div style={{fontSize:'var(--text-sm)',color:'var(--text-muted)'}}>Add a few to help matches find you.</div>
+    </Card>
+  </div>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<Demo/>);
+</script>
+</body></html>

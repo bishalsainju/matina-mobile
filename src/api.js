@@ -20,6 +20,7 @@ async function req(method, path, body) {
 export const api = {
   login:       (body)        => req('POST',  '/auth/login', body),
   register:    (body)        => req('POST',  '/auth/register', body),
+  socialAuth:  (body)        => req('POST',  '/auth/social', body),
   me:          ()            => req('GET',   '/auth/me'),
   updateMe:    (body)        => req('PATCH', '/profiles/me', body),
   discover:    (params)      => req('GET',   `/discover?${new URLSearchParams(params)}`),
@@ -31,4 +32,5 @@ export const api = {
   messages:    (id)          => req('GET',   `/messages/${id}`),
   sendMessage: (id, text)    => req('POST',  `/messages/${id}`, { content: text }),
   userProfile: (id)          => req('GET',   `/users/${id}`),
+  iLiked:      ()            => req('GET',   '/likes/i-liked'),
 }
