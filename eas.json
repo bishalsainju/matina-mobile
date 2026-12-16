@@ -17,7 +17,8 @@
   "submit": {
     "production": {
       "ios": {
-        "appleId": "bishalsainju8848@gmail.com"
+        "appleId": "bishalsainju8848@gmail.com",
+        "ascAppId": "6798420601"
       }
     }
   }

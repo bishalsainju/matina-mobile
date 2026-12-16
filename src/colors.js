@@ -1,27 +1,32 @@
-// NepHearts Design System — color tokens
+// NepHearts Design System — color tokens (dark theme)
 export const colors = {
   // Brand
   primary:      '#FF4D6D',   // primary-500
   primaryDark:  '#E8395A',   // primary-600
   primaryDeep:  '#C22A48',   // primary-700
   secondary:    '#FF7A59',   // secondary-500 (coral)
-  primaryLight: '#FFF0F3',   // tinted surface
+  primaryLight: '#3A1420',   // tinted surface (dark)
 
   // Surfaces
-  bg:     '#FAFBFC',   // mist-50  — page background
-  card:   '#FFFFFF',   // white    — card surface
-  sunken: '#F2F4F7',   // mist-100 — input / sunken surface
-  border: '#E4E8EE',   // border-subtle
+  bg:     '#0B1524',   // page background
+  card:   '#141F30',   // card / surface fill
+  sunken: '#0F1927',   // input / sunken surface
+  border: '#26334A',   // border-subtle
 
   // Text
-  fg1: '#0D1B2A',   // navy-900 — headings
-  fg2: '#223047',   // navy-700 — body text
-  fg3: '#6B7A8D',   // text-muted
+  fg1: '#FFFFFF',   // headings
+  fg2: '#D7DEE8',   // body text
+  fg3: '#8B96A8',   // text-muted
 
   // Semantic
   emerald: '#2FAE6C',   // success
   amber:   '#E8A33D',   // warning
   danger:  '#D6425B',   // danger
+  diamond: '#4FD1E8',   // diamond tier accent
 
   white: '#FFFFFF',
 }
+
+// Shared brand gradient — used for every profile card/avatar surface and
+// primary gradient buttons/bubbles, replacing the old per-person hue hash.
+export const CARD_GRADIENT = ['#E31C5F', '#2B0713']

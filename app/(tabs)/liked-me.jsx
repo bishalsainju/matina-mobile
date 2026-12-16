@@ -4,16 +4,12 @@ import {
   FlatList, ActivityIndicator, useWindowDimensions, Alert,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
+import { LinearGradient } from 'expo-linear-gradient'
 import { useRouter, useFocusEffect } from 'expo-router'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { api } from '../../src/api'
-import { colors } from '../../src/colors'
+import { colors, CARD_GRADIENT } from '../../src/colors'
 import { F } from '../../src/fonts'
-
-function avatarColor(seed) {
-  const h = parseInt(seed) || 30
-  return `hsl(${h},75%,65%)`
-}
 
 // ─── Card for "Liked Me" tab ────────────────────────────────────────────────
 
@@ -30,7 +26,7 @@ function LikedMeCard({ item, cardWidth, canSeeLikes, onLike, onPass }) {
 
   return (
     <TouchableOpacity style={[s.card, { width: cardWidth }]} activeOpacity={0.9} onPress={handleTap}>
-      <View style={[s.cardBg, { backgroundColor: avatarColor(item.avatar_seed) }]}>
+      <LinearGradient colors={CARD_GRADIENT} style={s.cardBg}>
         {canSeeLikes ? (
           <Text style={s.avatarInitial}>{(item.name || '?')[0]}</Text>
         ) : (
@@ -39,7 +35,7 @@ function LikedMeCard({ item, cardWidth, canSeeLikes, onLike, onPass }) {
             <Text style={s.questionMark}>?</Text>
           </>
         )}
-      </View>
+      </LinearGradient>
 
       {item.their_action === 'super_like' && (
         <View style={s.superBadge}><Text style={s.superStar}>⭐</Text></View>
@@ -79,9 +75,9 @@ function ILikedCard({ item, cardWidth }) {
       activeOpacity={0.9}
       onPress={() => router.push(`/users/${item.user_id}`)}
     >
-      <View style={[s.cardBg, { backgroundColor: avatarColor(item.avatar_seed) }]}>
+      <LinearGradient colors={CARD_GRADIENT} style={s.cardBg}>
         <Text style={s.avatarInitial}>{(item.name || '?')[0]}</Text>
-      </View>
+      </LinearGradient>
 
       {!!item.matched && (
         <View style={[s.superBadge, { backgroundColor: colors.primary }]}>

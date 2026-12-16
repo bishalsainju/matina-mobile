@@ -4,12 +4,13 @@ import {
   TouchableOpacity, ActivityIndicator, Alert,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
+import { LinearGradient } from 'expo-linear-gradient'
 import { useRouter } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
 import * as ImagePicker from 'expo-image-picker'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { api } from '../../src/api'
-import { colors } from '../../src/colors'
+import { colors, CARD_GRADIENT } from '../../src/colors'
 import { F } from '../../src/fonts'
 
 const INTENT_LABELS = {
@@ -22,18 +23,8 @@ const TIERS = [
   { id: 'free',     label: 'Free',       price: 'Free',      color: colors.fg3,  features: ['10 likes/day', 'Unlimited pass'] },
   { id: 'gold',     label: '🥇 Gold',     price: '$19.99/mo', color: '#F59E0B',   features: ['50 likes/day', 'Undo swipes'] },
   { id: 'platinum', label: '🔷 Platinum', price: '$29.99/mo', color: '#8B5CF6',   features: ['150 likes/day', 'Undo', 'Super Like ⭐', 'See who liked you'] },
-  { id: 'diamond',  label: '💎 Diamond',  price: '$39.99/mo', color: '#06B6D4',   features: ['Unlimited likes', 'Undo', 'Super Like ⭐', 'See who liked', 'Location filter'] },
+  { id: 'diamond',  label: '💎 Diamond',  price: '$39.99/mo', color: colors.diamond, features: ['Unlimited likes', 'Undo', 'Super Like ⭐', 'See who liked', 'Location filter'] },
 ]
-
-function coverColor(seed) {
-  const h = parseInt(seed) || 30
-  return `hsl(${h},62%,54%)`
-}
-
-function avatarColor(seed) {
-  const h = parseInt(seed) || 30
-  return `hsl(${h},78%,72%)`
-}
 
 function completionPct(p) {
   const checks = [
@@ -100,8 +91,6 @@ export default function Profile() {
   const intents     = Array.isArray(profile.intent) ? profile.intent : []
   const locationStr = [profile.city, profile.state, profile.country].filter(Boolean).join(', ')
   const completion  = completionPct(profile)
-  const cover       = coverColor(profile.avatar_seed)
-  const avatar      = avatarColor(profile.avatar_seed)
 
   const firstPhoto = profile.photos?.[0] || profilePhoto
 
@@ -114,11 +103,11 @@ export default function Profile() {
         <View style={s.avatarSection}>
           <TouchableOpacity onPress={pickPhoto} activeOpacity={0.85}>
             {firstPhoto ? (
-              <Image source={{ uri: firstPhoto }} style={[s.avatarPhoto, { backgroundColor: avatar }]} />
+              <Image source={{ uri: firstPhoto }} style={s.avatarPhoto} />
             ) : (
-              <View style={[s.avatar, { backgroundColor: avatar }]}>
+              <LinearGradient colors={CARD_GRADIENT} style={s.avatar}>
                 <Text style={s.avatarInitial}>{(profile.name || '?')[0]}</Text>
-              </View>
+              </LinearGradient>
             )}
             {!!profile.is_verified && (
               <View style={s.verifiedBadge}>

@@ -5,16 +5,12 @@ import {
   TouchableOpacity, ActivityIndicator,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
+import { LinearGradient } from 'expo-linear-gradient'
 import { Ionicons } from '@expo/vector-icons'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { api } from '../../src/api'
-import { colors } from '../../src/colors'
+import { colors, CARD_GRADIENT } from '../../src/colors'
 import { F } from '../../src/fonts'
-
-function avatarColor(seed) {
-  const h = parseInt(seed) || 30
-  return `hsl(${h},78%,70%)`
-}
 
 function timeAgo(ts) {
   if (!ts) return ''
@@ -91,10 +87,11 @@ export default function Matches() {
                   {newMatches.map(m => (
                     <TouchableOpacity
                       key={m.user_id}
-                      style={[s.newCard, { backgroundColor: avatarColor(m.avatar_seed) }]}
+                      style={s.newCard}
                       activeOpacity={0.85}
                       onPress={() => router.push(`/users/${m.user_id}`)}
                     >
+                      <LinearGradient colors={CARD_GRADIENT} style={StyleSheet.absoluteFill} />
                       <Text style={s.newAvatarInitial}>{(m.name || '?')[0]}</Text>
                       <View style={s.newCardOverlay}>
                         <Text style={s.newName} numberOfLines={1}>{m.name.split(' ')[0]}</Text>
@@ -121,9 +118,9 @@ export default function Matches() {
               activeOpacity={0.7}
               onPress={() => router.push(`/chat?id=${item.user_id}&name=${encodeURIComponent(item.name)}&seed=${item.avatar_seed}`)}
             >
-              <View style={[s.avatar, { backgroundColor: avatarColor(item.avatar_seed) }]}>
+              <LinearGradient colors={CARD_GRADIENT} style={s.avatar}>
                 <Text style={s.avatarInitial}>{(item.name || '?')[0]}</Text>
-              </View>
+              </LinearGradient>
               <View style={s.rowInfo}>
                 <View style={s.rowTop}>
                   <Text style={[s.rowName, isUnread && s.rowNameUnread]} numberOfLines={1}>

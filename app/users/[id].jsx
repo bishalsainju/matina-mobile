@@ -4,14 +4,16 @@ import {
   ActivityIndicator, Dimensions,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
+import { LinearGradient } from 'expo-linear-gradient'
 import { useRouter, useLocalSearchParams } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
 import { api } from '../../src/api'
-import { colors } from '../../src/colors'
+import { colors, CARD_GRADIENT } from '../../src/colors'
 import { F } from '../../src/fonts'
 
 const SCREEN_W = Dimensions.get('window').width
 const SLIDER_H = Math.round(SCREEN_W * 1.2)
+const SLIDE_COUNT = 3
 
 const INTENTS = {
   friendship: '🤝 Friendship',
@@ -19,44 +21,29 @@ const INTENTS = {
   marriage:   '💍 Marriage',
 }
 
-function cardColors(seed) {
-  const h = parseInt(seed) || 30
-  return [
-    `hsl(${h},68%,62%)`,
-    `hsl(${(h + 65) % 360},60%,55%)`,
-    `hsl(${(h + 130) % 360},72%,66%)`,
-  ]
-}
-
-function coverColor(seed) {
-  const h = parseInt(seed) || 30
-  return `hsl(${h},62%,54%)`
-}
-
 function PhotoSlider({ profile, onBack }) {
   const [slide, setSlide] = useState(0)
-  const photos = cardColors(profile.avatar_seed)
 
   function handleTap(e) {
     const x = e.nativeEvent.locationX
     setSlide(s => x > SCREEN_W / 2
-      ? Math.min(s + 1, photos.length - 1)
+      ? Math.min(s + 1, SLIDE_COUNT - 1)
       : Math.max(s - 1, 0))
   }
 
   return (
     <View style={sl.container}>
       <TouchableOpacity activeOpacity={1} onPress={handleTap} style={sl.tapArea}>
-        <View style={[sl.slide, { backgroundColor: photos[slide] }]}>
+        <LinearGradient colors={CARD_GRADIENT} style={sl.slide}>
           <View style={sl.initialWrap}>
             <Text style={sl.initial}>{(profile.name || '?')[0]}</Text>
           </View>
-        </View>
+        </LinearGradient>
       </TouchableOpacity>
 
       {/* Tap-zone indicators */}
       <View style={sl.dotsRow}>
-        {photos.map((_, i) => (
+        {Array.from({ length: SLIDE_COUNT }).map((_, i) => (
           <View key={i} style={[sl.dot, i === slide && sl.dotActive]} />
         ))}
       </View>

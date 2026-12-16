@@ -4,17 +4,13 @@ import {
   TouchableOpacity, KeyboardAvoidingView, Platform, ActivityIndicator,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
+import { LinearGradient } from 'expo-linear-gradient'
 import { useRouter, useLocalSearchParams } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { api } from '../src/api'
-import { colors } from '../src/colors'
+import { colors, CARD_GRADIENT } from '../src/colors'
 import { F } from '../src/fonts'
-
-function avatarColor(seed) {
-  const h = parseInt(seed) || 30
-  return `hsl(${h},78%,70%)`
-}
 
 function formatTime(ts) {
   if (!ts) return ''
@@ -43,8 +39,6 @@ export default function Chat() {
   const [loading, setLoading]   = useState(true)
   const [myId, setMyId]         = useState(null)
   const listRef = useRef(null)
-
-  const bgColor = avatarColor(seed)
 
   useEffect(() => {
     api.me().then(p => setMyId(p.user_id)).catch(() => {})
@@ -95,9 +89,9 @@ export default function Chat() {
           onPress={() => router.push(`/users/${id}`)}
           activeOpacity={0.7}
         >
-          <View style={[s.headerAvatar, { backgroundColor: bgColor }]}>
+          <LinearGradient colors={CARD_GRADIENT} style={s.headerAvatar}>
             <Text style={s.headerAvatarInitial}>{(name || '?')[0]}</Text>
-          </View>
+          </LinearGradient>
           <View>
             <Text style={s.headerName}>{name}</Text>
             <Text style={s.headerSub}>View profile</Text>
@@ -128,15 +122,21 @@ export default function Chat() {
               <View style={[s.msgRow, mine ? s.msgRowMine : s.msgRowTheirs]}>
                 {!mine && (
                   isFirst
-                    ? <View style={[s.msgAvatar, { backgroundColor: bgColor }]}>
+                    ? <LinearGradient colors={CARD_GRADIENT} style={s.msgAvatar}>
                         <Text style={s.msgAvatarInitial}>{(name || '?')[0]}</Text>
-                      </View>
+                      </LinearGradient>
                     : <View style={s.msgAvatarSpacer} />
                 )}
                 <View style={{ maxWidth: '72%' }}>
-                  <View style={[s.bubble, mine ? s.bubbleMine : s.bubbleTheirs]}>
-                    <Text style={[s.bubbleText, mine && s.bubbleTextMine]}>{item.content}</Text>
-                  </View>
+                  {mine ? (
+                    <LinearGradient colors={CARD_GRADIENT} style={[s.bubble, s.bubbleMine]}>
+                      <Text style={[s.bubbleText, s.bubbleTextMine]}>{item.content}</Text>
+                    </LinearGradient>
+                  ) : (
+                    <View style={[s.bubble, s.bubbleTheirs]}>
+                      <Text style={s.bubbleText}>{item.content}</Text>
+                    </View>
+                  )}
                   {item.created_at ? (
                     <Text style={[s.time, mine ? s.timeMine : s.timeTheirs]}>
                       {formatTime(item.created_at)}
@@ -196,7 +196,7 @@ const s = StyleSheet.create({
   msgAvatarSpacer:   { width: 34, flexShrink: 0 },
 
   bubble:            { borderRadius: 20, paddingHorizontal: 14, paddingVertical: 10 },
-  bubbleMine:        { backgroundColor: colors.primary, borderBottomRightRadius: 5 },
+  bubbleMine:        { borderBottomRightRadius: 5 },
   bubbleTheirs:      { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, borderBottomLeftRadius: 5 },
   bubbleText:        { fontSize: 15, fontFamily: F.regular, color: colors.fg1, lineHeight: 21 },
   bubbleTextMine:    { color: '#fff' },

@@ -14,8 +14,12 @@
         "NSPhotoLibraryUsageDescription": "NepHearts uses your photo library so you can add profile photos.",
         "NSCameraUsageDescription": "NepHearts uses your camera so you can take a new profile photo.",
         "NSLocationWhenInUseUsageDescription": "NepHearts uses your location to show you nearby profiles.",
-        "CFBundleLocalizations": ["en"]
-      }
+        "CFBundleLocalizations": [
+          "en"
+        ],
+        "ITSAppUsesNonExemptEncryption": false
+      },
+      "buildNumber": "4"
     },
     "android": {
       "package": "com.nephearts.app",

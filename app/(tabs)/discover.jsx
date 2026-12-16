@@ -10,7 +10,7 @@ import { useFocusEffect } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { api } from '../../src/api'
-import { colors } from '../../src/colors'
+import { colors, CARD_GRADIENT } from '../../src/colors'
 import { F } from '../../src/fonts'
 
 const SCREEN_W        = Dimensions.get('window').width
@@ -18,18 +18,10 @@ const SCREEN_H        = Dimensions.get('window').height
 const SWIPE_THRESHOLD = SCREEN_W * 0.3
 const SWIPE_UP_THRESH = SCREEN_H * 0.22
 const TODAY = () => new Date().toISOString().slice(0, 10)
+const PHOTO_COUNT = 3
 
 const LOCATION_SCOPES = ['everywhere', 'country', 'state', 'city']
 const SCOPE_LABELS = { everywhere: 'Everywhere', country: 'My Country', state: 'My State', city: 'My City' }
-
-function cardColors(seed) {
-  const h = parseInt(seed) || 30
-  return [
-    `hsl(${h},68%,62%)`,
-    `hsl(${(h + 65) % 360},60%,55%)`,
-    `hsl(${(h + 130) % 360},72%,66%)`,
-  ]
-}
 
 export default function Discover() {
   const [profiles,    setProfiles]    = useState([])
@@ -260,7 +252,6 @@ export default function Discover() {
   )
 
   const profile = profiles[index]
-  const photos  = profile ? cardColors(profile.avatar_seed) : []
 
   return (
     <SafeAreaView style={s.root}>
@@ -268,47 +259,48 @@ export default function Discover() {
 
       {/* Header */}
       <View style={s.header}>
-        <View style={s.logoRow}>
-          <Image source={require('../../assets/logo-mark.png')} style={s.logoImg} />
-          <Text style={s.logo}>Matina</Text>
+        <View style={s.headerTop}>
+          <View style={s.logoRow}>
+            <Image source={require('../../assets/logo-mark.png')} style={s.logoImg} />
+            <Text style={s.logo}>Matina</Text>
+          </View>
+          <View style={s.headerRight}>
+            <TouchableOpacity onPress={() => setShowLikesInfo(true)} hitSlop={10}>
+              <Text style={s.counter}>{counterText}</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              onPress={openFilters}
+              style={[s.filterBtn, hasActiveFilters && s.filterBtnActive]}
+            >
+              <Ionicons
+                name="options-outline"
+                size={18}
+                color="#fff"
+              />
+            </TouchableOpacity>
+          </View>
         </View>
-        <View style={s.headerRight}>
-          <TouchableOpacity onPress={() => setShowLikesInfo(true)} hitSlop={10}>
-            <Text style={s.counter}>{counterText}</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            onPress={openFilters}
-            style={[s.filterBtn, hasActiveFilters && s.filterBtnActive]}
-          >
-            <Ionicons
-              name="options-outline"
-              size={18}
-              color={hasActiveFilters ? '#fff' : colors.fg2}
-            />
-          </TouchableOpacity>
-        </View>
+
+        {/* Photo progress bar */}
+        {profile && (
+          <View style={s.photoDots}>
+            {Array.from({ length: PHOTO_COUNT }).map((_, i) => (
+              <View key={i} style={[s.photoDot, i === photoIndex && s.photoDotActive]} />
+            ))}
+          </View>
+        )}
       </View>
 
       {profile ? (
-        <>
-          {/* Full-bleed card */}
-          <Animated.View
-            style={[s.card, { transform: [{ translateX: pan.x }, { translateY: pan.y }, { rotate: tilt }] }]}
-            {...panResponder.panHandlers}
-          >
-            {/* Photo background */}
-            <View style={[s.cardBg, { backgroundColor: photos[photoIndex] }]}>
-              <View style={s.avatarInner}>
-                <Text style={s.avatarInitial}>{(profile.name || '?')[0]}</Text>
-              </View>
+        <Animated.View
+          style={[s.card, { transform: [{ translateX: pan.x }, { translateY: pan.y }, { rotate: tilt }] }]}
+          {...panResponder.panHandlers}
+        >
+          <LinearGradient colors={CARD_GRADIENT} style={s.cardBg}>
+            <View style={s.avatarInner}>
+              <Text style={s.avatarInitial}>{(profile.name || '?')[0]}</Text>
             </View>
-
-            {/* Photo dots */}
-            <View style={s.photoDots}>
-              {photos.map((_, i) => (
-                <View key={i} style={[s.photoDot, i === photoIndex && s.photoDotActive]} />
-              ))}
-            </View>
+          </LinearGradient>
 
             {/* Verified badge */}
             {!!profile.is_verified && (
@@ -366,26 +358,25 @@ export default function Discover() {
               </View>
             </View>
           </Animated.View>
-        </>
-      ) : (
-        <View style={s.oosContainer}>
-          <Text style={{ fontSize: 44 }}>🎉</Text>
-          <Text style={s.oosHead}>You've seen everyone!</Text>
-          <Text style={s.oosBody}>
-            {hasActiveFilters
-              ? 'No more profiles match your filters. Try widening them.'
-              : 'Check back later for new profiles.'}
-          </Text>
-          {hasActiveFilters && (
-            <TouchableOpacity style={[s.upgradeBtn, s.outlineBtn]} onPress={openFilters}>
-              <Text style={[s.upgradeBtnText, { color: colors.primary }]}>Change Filters</Text>
+        ) : (
+          <View style={s.oosContainer}>
+            <Text style={{ fontSize: 44 }}>🎉</Text>
+            <Text style={s.oosHead}>You've seen everyone!</Text>
+            <Text style={s.oosBody}>
+              {hasActiveFilters
+                ? 'No more profiles match your filters. Try widening them.'
+                : 'Check back later for new profiles.'}
+            </Text>
+            {hasActiveFilters && (
+              <TouchableOpacity style={[s.upgradeBtn, s.outlineBtn]} onPress={openFilters}>
+                <Text style={[s.upgradeBtnText, { color: colors.primary }]}>Change Filters</Text>
+              </TouchableOpacity>
+            )}
+            <TouchableOpacity style={[s.upgradeBtn, { marginTop: 10 }]} onPress={loadProfiles}>
+              <Text style={s.upgradeBtnText}>Refresh</Text>
             </TouchableOpacity>
-          )}
-          <TouchableOpacity style={[s.upgradeBtn, { marginTop: 10 }]} onPress={loadProfiles}>
-            <Text style={s.upgradeBtnText}>Refresh</Text>
-          </TouchableOpacity>
-        </View>
-      )}
+          </View>
+        )}
 
       {/* Likes info modal */}
       <Modal visible={showLikesInfo} animationType="slide" transparent presentationStyle="overFullScreen">
@@ -630,13 +621,14 @@ const s = StyleSheet.create({
   root:   { flex: 1, backgroundColor: colors.bg },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, backgroundColor: colors.bg },
 
-  header:      { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 20, paddingVertical: 10, backgroundColor: colors.card, borderBottomWidth: 1, borderBottomColor: colors.border, shadowColor: '#000', shadowOpacity: 0.04, shadowRadius: 4, elevation: 2 },
+  header:      { backgroundColor: 'rgba(43,7,19,0.75)', zIndex: 10 },
+  headerTop:   { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 20, paddingVertical: 10 },
   headerRight: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   logoRow:     { flexDirection: 'row', alignItems: 'center', gap: 8 },
   logoImg:     { width: 28, height: 28 },
-  logo:        { fontSize: 22, fontWeight: '800', fontFamily: F.extrabold, color: colors.primary },
-  counter:     { fontSize: 13, fontFamily: F.regular, color: colors.fg3 },
-  filterBtn:       { width: 36, height: 36, borderRadius: 18, borderWidth: 1.5, borderColor: colors.border, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.card },
+  logo:        { fontSize: 22, fontWeight: '800', fontFamily: F.extrabold, color: '#fff' },
+  counter:     { fontSize: 13, fontFamily: F.regular, color: 'rgba(255,255,255,0.85)' },
+  filterBtn:       { width: 36, height: 36, borderRadius: 18, borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.3)', alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.12)' },
   filterBtnActive: { backgroundColor: colors.primary, borderColor: colors.primary },
 
   card:          { flex: 1, overflow: 'hidden', elevation: 8 },
@@ -644,7 +636,7 @@ const s = StyleSheet.create({
   avatarInner:   { width: 118, height: 118, borderRadius: 59, backgroundColor: 'rgba(255,255,255,0.22)', alignItems: 'center', justifyContent: 'center' },
   avatarInitial: { fontSize: 54, fontWeight: '800', fontFamily: F.extrabold, color: '#fff' },
 
-  photoDots:      { position: 'absolute', top: 10, left: 10, right: 10, flexDirection: 'row', gap: 4, zIndex: 10 },
+  photoDots:      { flexDirection: 'row', gap: 4, paddingHorizontal: 20, paddingBottom: 10, zIndex: 10 },
   photoDot:       { flex: 1, height: 3, borderRadius: 99, backgroundColor: 'rgba(255,255,255,0.38)' },
   photoDotActive: { backgroundColor: 'rgba(255,255,255,0.95)' },
 

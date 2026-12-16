@@ -7,7 +7,7 @@ import { LinearGradient } from 'expo-linear-gradient'
 import { useRouter } from 'expo-router'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { api } from '../../src/api'
-import { colors } from '../../src/colors'
+import { colors, CARD_GRADIENT } from '../../src/colors'
 import { F } from '../../src/fonts'
 import SocialButtons from '../../src/SocialButtons'
 
@@ -55,7 +55,7 @@ export default function Register() {
 
         {/* Gradient hero */}
         <LinearGradient
-          colors={['#FF7A59', '#FF4D6D', '#C22A48']}
+          colors={CARD_GRADIENT}
           start={{ x: 0.1, y: 0 }}
           end={{ x: 0.9, y: 1 }}
           style={s.hero}
