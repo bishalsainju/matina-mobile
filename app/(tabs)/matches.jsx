@@ -149,7 +149,7 @@ const s = StyleSheet.create({
   root:   { flex: 1, backgroundColor: '#0D1B2A' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, backgroundColor: '#0D1B2A' },
 
-  emptyIconWrap: { width: 64, height: 64, borderRadius: 32, backgroundColor: 'rgba(255,255,255,0.06)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', alignItems: 'center', justifyContent: 'center', marginBottom: 18 },
+  emptyIconWrap: { width: 64, height: 64, backgroundColor: 'rgba(255,255,255,0.06)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', alignItems: 'center', justifyContent: 'center', marginBottom: 18 },
   emptyHead: { fontSize: 20, fontWeight: '700', fontFamily: F.bold, color: '#fff', marginBottom: 6 },
   emptyBody: { fontSize: 14, fontFamily: F.regular, color: 'rgba(255,255,255,0.5)', textAlign: 'center', lineHeight: 20 },
 
@@ -157,14 +157,14 @@ const s = StyleSheet.create({
 
   newSection:      { marginBottom: 4 },
   newRow:          { paddingHorizontal: 16, gap: 10 },
-  newCard:         { width: 100, height: 138, borderRadius: 16, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)' },
+  newCard:         { width: 100, height: 138, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)' },
   newAvatarInitial:{ fontSize: 38, fontWeight: '800', fontFamily: F.extrabold, color: '#fff' },
   newCardOverlay:  { position: 'absolute', bottom: 0, left: 0, right: 0, paddingVertical: 8, paddingHorizontal: 6, backgroundColor: 'rgba(13,27,42,0.55)' },
   newName:         { fontSize: 12, fontWeight: '700', fontFamily: F.bold, color: '#fff', textAlign: 'center' },
 
   listContent: { paddingBottom: 100 },
   row:         { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, paddingVertical: 13 },
-  avatar:      { width: 56, height: 56, borderRadius: 14, alignItems: 'center', justifyContent: 'center', marginRight: 14 },
+  avatar:      { width: 56, height: 56, alignItems: 'center', justifyContent: 'center', marginRight: 14 },
   avatarInitial: { fontSize: 22, fontWeight: '700', fontFamily: F.bold, color: '#fff' },
   rowInfo:     { flex: 1, minWidth: 0 },
   rowTop:      { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 3 },
