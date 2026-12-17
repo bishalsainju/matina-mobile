@@ -543,10 +543,10 @@ export default function Discover() {
 
 function LikesInfoBody({ tier, dailyCount, limit }) {
   const tierMeta = {
-    free:     { label: 'Free',     color: 'rgba(255,255,255,0.7)', icon: '☁️' },
-    gold:     { label: 'Gold',     color: '#F5C542', icon: '🥇' },
-    platinum: { label: 'Platinum', color: '#B891FF', icon: '🔷' },
-    diamond:  { label: 'Diamond',  color: '#7BE0EF', icon: '💎' },
+    free:     { label: 'Free',     color: 'rgba(255,255,255,0.7)', icon: 'ellipse-outline', bg: 'rgba(255,255,255,0.12)' },
+    gold:     { label: 'Gold',     color: '#F5C542', icon: 'medal',   bg: 'rgba(245,197,66,0.18)' },
+    platinum: { label: 'Platinum', color: '#B891FF', icon: 'ribbon',  bg: 'rgba(184,145,255,0.18)' },
+    diamond:  { label: 'Diamond',  color: '#7BE0EF', icon: 'diamond', bg: 'rgba(123,224,239,0.18)' },
   }
   const meta  = tierMeta[tier] || tierMeta.free
   const total = limit === Infinity ? null : limit
@@ -554,7 +554,7 @@ function LikesInfoBody({ tier, dailyCount, limit }) {
   return (
     <>
       <View style={s.liTierRow}>
-        <Text style={s.liTierIcon}>{meta.icon}</Text>
+        <View style={[s.liTierIconWrap, { backgroundColor: meta.bg }]}><Ionicons name={meta.icon} size={22} color={meta.color} /></View>
         <View style={{ flex: 1 }}>
           <Text style={[s.liTierLabel, { color: meta.color }]}>{meta.label} Plan</Text>
           <Text style={s.liTierSub}>{total ? `${total} likes per day` : 'Unlimited likes'}</Text>
@@ -689,8 +689,8 @@ const s = StyleSheet.create({
   applyBtn:      { backgroundColor: colors.primary, borderRadius: 14, paddingVertical: 15, alignItems: 'center' },
   applyBtnText:  { fontSize: 15, fontWeight: '700', fontFamily: F.bold, color: '#fff' },
 
-  liTierRow:   { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 16 },
-  liTierIcon:  { fontSize: 28 },
+  liTierRow:      { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 16 },
+  liTierIconWrap: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   liTierLabel: { fontSize: 16, fontWeight: '700', fontFamily: F.bold },
   liTierSub:   { fontSize: 12.5, fontFamily: F.regular, color: 'rgba(255,255,255,0.55)', marginTop: 2 },
 
