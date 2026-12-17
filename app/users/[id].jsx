@@ -7,6 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { useRouter, useLocalSearchParams } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
 import LikeIcon from '../../components/LikeIcon'
+import GradientText from '../../components/GradientText'
 import { LinearGradient } from 'expo-linear-gradient'
 import { BlurView } from 'expo-blur'
 import { api } from '../../src/api'
@@ -246,7 +247,7 @@ export default function UserProfile() {
 }
 
 function Section({ title, children }) {
-  return <View style={s.section}><Text style={s.sectionTitle}>{title}</Text>{children}</View>
+  return <View style={s.section}><GradientText style={s.sectionTitle}>{title}</GradientText>{children}</View>
 }
 function Detail({ icon, text }) {
   return <View style={s.detail}><Ionicons name={icon} size={18} color="rgba(255,255,255,0.5)" style={{ width: 24 }} /><Text style={s.detailText}>{text}</Text></View>

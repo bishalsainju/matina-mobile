@@ -10,6 +10,7 @@ import { Ionicons } from '@expo/vector-icons'
 import { LinearGradient } from 'expo-linear-gradient'
 import { api } from '../src/api'
 import { CARD_GRADIENT } from '../src/colors'
+import GradientText from '../components/GradientText'
 import { F } from '../src/fonts'
 import PhotoGrid, { CLOUDINARY_CLOUD_NAME } from '../src/PhotoGrid'
 
@@ -57,7 +58,7 @@ function Section({ title, children }) {
     <View style={s.section}>
       <View style={s.sectionHead}>
         <Ionicons name={SECTION_ICONS[title]} size={13} color="#E31C5F" />
-        <Text style={s.sectionTitle}>{title}</Text>
+        <GradientText style={s.sectionTitle}>{title}</GradientText>
       </View>
       <View style={s.card}>{children}</View>
     </View>

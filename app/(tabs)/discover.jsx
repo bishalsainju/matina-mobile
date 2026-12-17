@@ -322,7 +322,7 @@ export default function Discover() {
               <Text style={s.passStampText}>×</Text>
             </Animated.View>
             {canSuperLike && (
-              <Animated.View style={[s.stampTopCenter, { opacity: superLikeOpacity }]} pointerEvents="none">
+              <Animated.View style={[s.stampBottomCenter, { opacity: superLikeOpacity }]} pointerEvents="none">
                 <DiamondStamp size={90} />
               </Animated.View>
             )}
@@ -625,7 +625,7 @@ const s = StyleSheet.create({
 
   stampTopLeft:   { position: 'absolute', top: 100, left: 20 },
   stampTopRight:  { position: 'absolute', top: 100, right: 20 },
-  stampTopCenter: { position: 'absolute', top: 100, left: 0, right: 0, alignItems: 'center' },
+  stampBottomCenter: { position: 'absolute', bottom: '25%', left: 0, right: 0, alignItems: 'center' },
   passStampText: { color: '#FFFFFF', fontWeight: '400', fontSize: 90, includeFontPadding: false, transform: [{ scaleY: 1.25 }], textShadowColor: 'rgba(0,0,0,0.6)', textShadowRadius: 16, textShadowOffset: { width: 0, height: 6 } },
 
   infoOverlay: { position: 'absolute', bottom: 0, left: 0, right: 0, paddingHorizontal: 22, paddingTop: 110, paddingBottom: 30 },

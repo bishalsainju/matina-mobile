@@ -12,6 +12,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 import { api } from '../../src/api'
 import { CARD_GRADIENT } from '../../src/colors'
 import LikeIcon from '../../components/LikeIcon'
+import GradientText from '../../components/GradientText'
 import { F } from '../../src/fonts'
 
 // Intent glyph — heart (dating), people (friendship), diamond (marriage). Same map as Discover.
@@ -249,7 +250,7 @@ export default function Profile() {
 function Section({ title, children }) {
   return (
     <View style={s.section}>
-      <Text style={s.sectionTitle}>{title}</Text>
+      <GradientText style={s.sectionTitle}>{title}</GradientText>
       {children}
     </View>
   )
