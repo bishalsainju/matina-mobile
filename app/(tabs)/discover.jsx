@@ -320,7 +320,7 @@ export default function Discover() {
             </View>
           </SafeAreaView>
 
-          {profile.is_verified && <View style={s.verifiedBadge}><Text style={s.verifiedTick}>✓</Text></View>}
+          {!!profile.is_verified && <View style={s.verifiedBadge}><Text style={s.verifiedTick}>✓</Text></View>}
 
           {/* Swipe stamps */}
           <Animated.View style={[s.stampCenter, { opacity: likeOpacity }]} pointerEvents="none">
