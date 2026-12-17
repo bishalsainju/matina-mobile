@@ -57,7 +57,14 @@ function LikedMeCard({ item, index, cardWidth, cardHeight, canSeeLikes, onLike, 
             <HeartBtn size onPress={e => { e?.stopPropagation?.(); onLike(item) }} />
           </View>
         </View>
-      ) : null}
+      ) : (
+        <View style={s.infoOverlay}>
+          <Text style={s.realName} numberOfLines={1}>{(item.name || '?')[0]}{item.age ? `, ${item.age}` : ''}</Text>
+          {item.city ? (
+            <View style={s.cityRow}><Ionicons name="location" size={10} color="rgba(255,255,255,0.85)" /><Text style={s.realCity} numberOfLines={1}> {item.city}</Text></View>
+          ) : null}
+        </View>
+      )}
     </TouchableOpacity>
   )
 }
