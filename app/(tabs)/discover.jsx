@@ -279,16 +279,34 @@ export default function Discover() {
           {/* Dot-pattern texture — tiled 26x26 dot tile, 12% opacity over the photo */}
           <Image source={{ uri: DOT_PATTERN_URI }} style={s.dotOverlay} resizeMode="repeat" pointerEvents="none" />
 
-          {/* Photo, or gradient placeholder — same fixed tone for every profile */}
+          {/* Photo, or gradient placeholder — same fixed tone for every profile.
+              Explicit pixel size (not %/flex) + a solid fallback backgroundColor,
+              since LinearGradient nested in an Animated.View with absoluteFill
+              alone was not reliably filling under the New Architecture. */}
           <Animated.View
-            style={[s.cardBg, { transform: [{ translateX: pan.x }, { translateY: pan.y }, { rotate: tilt }] }]}
+            style={{
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              width: SCREEN_W,
+              height: SCREEN_H,
+              alignItems: 'center',
+              justifyContent: 'center',
+              backgroundColor: CARD_GRADIENT[1],
+              transform: [{ translateX: pan.x }, { translateY: pan.y }, { rotate: tilt }],
+            }}
             {...panResponder.panHandlers}
           >
             {photoUri ? (
-              <Image source={{ uri: photoUri }} style={StyleSheet.absoluteFill} resizeMode="cover" />
+              <Image source={{ uri: photoUri }} style={{ width: SCREEN_W, height: SCREEN_H }} resizeMode="cover" />
             ) : (
               <>
-                <LinearGradient colors={CARD_GRADIENT} style={StyleSheet.absoluteFill} />
+                <LinearGradient
+                  colors={CARD_GRADIENT}
+                  start={{ x: 0.5, y: 0 }}
+                  end={{ x: 0.5, y: 1 }}
+                  style={{ position: 'absolute', top: 0, left: 0, width: SCREEN_W, height: SCREEN_H }}
+                />
                 <View style={s.avatarInner}>
                   <Text style={s.avatarInitial}>{(profile.name || '?')[0]}</Text>
                 </View>
@@ -582,7 +600,6 @@ const s = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, backgroundColor: '#0D1B2A' },
 
   card:        { flex: 1, position: 'relative', overflow: 'hidden' },
-  cardBg:      { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center' },
   dotOverlay:  { ...StyleSheet.absoluteFillObject, opacity: 0.12 },
   topScrim:    { position: 'absolute', top: 0, left: 0, right: 0, height: 130, backgroundColor: 'rgba(13,27,42,0.55)' },
   avatarInner:   { width: 126, height: 126, borderRadius: 63, borderWidth: 2.5, borderColor: 'rgba(255,255,255,0.55)', alignItems: 'center', justifyContent: 'center' },
