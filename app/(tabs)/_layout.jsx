@@ -18,18 +18,17 @@ function TabIcon({ focused, renderIcon, label }) {
   return (
     <View
       style={{
-        minWidth: 72,
         alignItems: 'center',
         justifyContent: 'center',
         gap: 3,
         paddingVertical: 7,
-        paddingHorizontal: 14,
+        paddingHorizontal: 10,
         borderRadius: 18,
         backgroundColor: focused ? 'rgba(139,13,34,0.88)' : 'transparent',
       }}
     >
       {renderIcon(color)}
-      <Text style={{ fontSize: 11, fontWeight: '600', fontFamily: F.semibold, color }}>{label}</Text>
+      <Text numberOfLines={1} style={{ fontSize: 10, fontWeight: '600', fontFamily: F.semibold, color }}>{label}</Text>
     </View>
   )
 }
