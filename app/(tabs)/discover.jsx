@@ -464,6 +464,9 @@ export default function Discover() {
                     style={[s.scopeBtn, draftScope === scope && s.scopeBtnActive]}
                     onPress={() => setDraftScope(scope)}
                   >
+                    {draftScope === scope && (
+                      <LinearGradient colors={['#E31C5F', '#8E0D22']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={StyleSheet.absoluteFill} />
+                    )}
                     {draftScope === scope && <Ionicons name="checkmark-circle" size={14} color="#fff" style={{ marginRight: 4 }} />}
                     <Text style={s.scopeBtnText}>{SCOPE_LABELS[scope]}</Text>
                   </TouchableOpacity>
@@ -525,8 +528,10 @@ export default function Discover() {
               </View>
             </ScrollView>
             <View style={s.sheetFooter}>
-              <TouchableOpacity style={s.applyBtn} onPress={applyFilters}>
-                <Text style={s.applyBtnText}>Apply Filters</Text>
+              <TouchableOpacity onPress={applyFilters} activeOpacity={0.85}>
+                <LinearGradient colors={CARD_GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.applyBtn}>
+                  <Text style={s.applyBtnText}>Apply Filters</Text>
+                </LinearGradient>
               </TouchableOpacity>
             </View>
           </BlurView>
@@ -666,8 +671,8 @@ const s = StyleSheet.create({
   diamondBadgeText:  { fontSize: 10.5, fontWeight: '700', fontFamily: F.bold, color: '#fff' },
 
   scopeGrid:  { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  scopeBtn:   { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 10, borderRadius: 99, borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)', backgroundColor: 'rgba(255,255,255,0.08)' },
-  scopeBtnActive: { backgroundColor: '#FF4D6D', borderColor: '#FF4D6D' },
+  scopeBtn:   { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 10, borderRadius: 99, borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)', backgroundColor: 'rgba(255,255,255,0.08)', overflow: 'hidden' },
+  scopeBtnActive: { borderColor: 'transparent' },
   scopeBtnText:   { fontSize: 13.5, fontWeight: '600', fontFamily: F.semibold, color: '#fff' },
 
   inputGroup:       { borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)', borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.06)', overflow: 'hidden' },
