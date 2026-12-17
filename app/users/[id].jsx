@@ -162,7 +162,7 @@ export default function UserProfile() {
 
         {matched ? (
           <TouchableOpacity onPress={goToChat} activeOpacity={0.85}>
-            <LinearGradient colors={['#FF7A59', '#FF4D6D', '#C22A48']} style={s.msgBtn}>
+            <LinearGradient colors={CARD_GRADIENT} style={s.msgBtn}>
               <Ionicons name="chatbubble-outline" size={18} color="#fff" style={{ marginRight: 8 }} />
               <Text style={s.msgBtnText}>Send a message</Text>
             </LinearGradient>
@@ -176,7 +176,7 @@ export default function UserProfile() {
               </BlurView>
             </TouchableOpacity>
             <TouchableOpacity onPress={handleLike} activeOpacity={0.85} style={{ flex: 1 }}>
-              <LinearGradient colors={['#FF7A59', '#FF4D6D']} style={s.likeBtn}>
+              <LinearGradient colors={CARD_GRADIENT} style={s.likeBtn}>
                 <LikeIcon size={18} color="#fff" />
                 <Text style={s.likeBtnText}>Like</Text>
               </LinearGradient>
@@ -184,7 +184,7 @@ export default function UserProfile() {
           </View>
         ) : !isFromLikedMe ? (
           <TouchableOpacity onPress={goToChat} activeOpacity={0.85}>
-            <LinearGradient colors={['#FF7A59', '#FF4D6D', '#C22A48']} style={s.msgBtn}>
+            <LinearGradient colors={CARD_GRADIENT} style={s.msgBtn}>
               <Ionicons name="chatbubble-outline" size={18} color="#fff" style={{ marginRight: 8 }} />
               <Text style={s.msgBtnText}>Send a message</Text>
             </LinearGradient>
@@ -218,7 +218,7 @@ export default function UserProfile() {
 
         {!isFromLikedMe && (
           <TouchableOpacity onPress={goToChat} activeOpacity={0.85}>
-            <LinearGradient colors={['#FF7A59', '#FF4D6D', '#C22A48']} style={[s.msgBtn, { marginTop: 0 }]}>
+            <LinearGradient colors={CARD_GRADIENT} style={[s.msgBtn, { marginTop: 0 }]}>
               <Ionicons name="chatbubble-outline" size={18} color="#fff" style={{ marginRight: 8 }} />
               <Text style={s.msgBtnText}>Message {profile.name.split(' ')[0]}</Text>
             </LinearGradient>
@@ -233,7 +233,7 @@ export default function UserProfile() {
               </BlurView>
             </TouchableOpacity>
             <TouchableOpacity onPress={handleLike} activeOpacity={0.85} style={{ flex: 1 }}>
-              <LinearGradient colors={['#FF7A59', '#FF4D6D']} style={s.likeBtn}>
+              <LinearGradient colors={CARD_GRADIENT} style={s.likeBtn}>
                 <LikeIcon size={18} color="#fff" />
                 <Text style={s.likeBtnText}>Like</Text>
               </LinearGradient>
@@ -280,7 +280,7 @@ const s = StyleSheet.create({
   likeBtnText: { color: '#fff', fontWeight: '700', fontFamily: F.bold, fontSize: 15 },
 
   section:      { marginHorizontal: 20, marginBottom: 14, backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: 16, padding: 16, borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' },
-  sectionTitle: { fontSize: 11, fontWeight: '700', fontFamily: F.bold, color: '#FF9CB0', marginBottom: 12, textTransform: 'uppercase', letterSpacing: 0.8 },
+  sectionTitle: { fontSize: 11, fontWeight: '700', fontFamily: F.bold, color: '#FF4D6D', marginBottom: 12, textTransform: 'uppercase', letterSpacing: 0.8 },
   bio:          { fontSize: 15, fontFamily: F.regular, color: 'rgba(255,255,255,0.85)', lineHeight: 22 },
   detail:       { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 10 },
   detailText:   { fontSize: 15, fontFamily: F.regular, color: '#fff', flex: 1 },

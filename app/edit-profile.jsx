@@ -9,6 +9,7 @@ import { useRouter } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
 import { LinearGradient } from 'expo-linear-gradient'
 import { api } from '../src/api'
+import { CARD_GRADIENT } from '../src/colors'
 import { F } from '../src/fonts'
 import PhotoGrid, { CLOUDINARY_CLOUD_NAME } from '../src/PhotoGrid'
 
@@ -55,7 +56,7 @@ function Section({ title, children }) {
   return (
     <View style={s.section}>
       <View style={s.sectionHead}>
-        <Ionicons name={SECTION_ICONS[title]} size={13} color="#FF9CB0" />
+        <Ionicons name={SECTION_ICONS[title]} size={13} color="#FF4D6D" />
         <Text style={s.sectionTitle}>{title}</Text>
       </View>
       <View style={s.card}>{children}</View>
@@ -182,7 +183,7 @@ export default function EditProfileScreen() {
         </TouchableOpacity>
         <Text style={s.headerTitle}>Edit Profile</Text>
         <TouchableOpacity onPress={handleSave} disabled={saving} hitSlop={12}>
-          <LinearGradient colors={['#FF7A59', '#FF4D6D']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.saveBtnPill}>
+          <LinearGradient colors={CARD_GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.saveBtnPill}>
             {saving ? <ActivityIndicator size="small" color="#fff" /> : <Text style={s.saveText}>Save</Text>}
           </LinearGradient>
         </TouchableOpacity>
@@ -283,7 +284,7 @@ export default function EditProfileScreen() {
           </Section>
 
           <TouchableOpacity onPress={handleSave} disabled={saving} style={{ opacity: saving ? 0.6 : 1, marginHorizontal: 16 }}>
-            <LinearGradient colors={['#FF7A59', '#FF4D6D', '#C22A48']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.saveBtn}>
+            <LinearGradient colors={CARD_GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.saveBtn}>
               <Ionicons name="checkmark-circle" size={19} color="#fff" style={{ marginRight: 8 }} />
               <Text style={s.saveBtnText}>{saving ? 'Saving…' : 'Save Profile'}</Text>
             </LinearGradient>
@@ -306,13 +307,13 @@ const s = StyleSheet.create({
   saveText:     { fontSize: 13.5, fontWeight: '700', fontFamily: F.bold, color: '#fff' },
 
   errorBanner:  { backgroundColor: 'rgba(214,66,91,0.15)', paddingHorizontal: 16, paddingVertical: 10 },
-  errorText:    { color: '#FF9CB0', fontSize: 13, fontFamily: F.regular },
+  errorText:    { color: '#FF4D6D', fontSize: 13, fontFamily: F.regular },
 
   scrollContent: { paddingHorizontal: 12, paddingTop: 12, paddingBottom: 100 },
 
   section:      { marginBottom: 12 },
   sectionHead:  { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8, marginLeft: 4 },
-  sectionTitle: { fontSize: 11, fontWeight: '700', fontFamily: F.bold, color: '#FF9CB0', textTransform: 'uppercase', letterSpacing: 1 },
+  sectionTitle: { fontSize: 11, fontWeight: '700', fontFamily: F.bold, color: '#FF4D6D', textTransform: 'uppercase', letterSpacing: 1 },
   card:         { backgroundColor: 'rgba(255,255,255,0.045)', borderRadius: 20, padding: 16, borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' },
 
   fieldLabel:   { fontSize: 11.5, fontWeight: '700', fontFamily: F.bold, color: 'rgba(255,255,255,0.4)', marginBottom: 9, marginTop: 2, textTransform: 'uppercase', letterSpacing: 0.6 },

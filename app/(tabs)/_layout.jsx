@@ -3,6 +3,7 @@ import { View, Text, StyleSheet } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { BlurView } from 'expo-blur'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import LikeIcon from '../../components/LikeIcon'
 import { F } from '../../src/fonts'
 
 // Custom tab button — renders the soft pink rounded-pill highlight behind the
@@ -37,7 +38,7 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: '#FF7A9E',
+        tabBarActiveTintColor: '#FF4D6D',
         tabBarInactiveTintColor: 'rgba(255,255,255,0.5)',
         tabBarButton: (props) => <PillTabButton {...props} />,
         tabBarBackground: () => (
@@ -60,8 +61,8 @@ export default function TabsLayout() {
         name="discover"
         options={{
           title: 'Discover',
-          tabBarIcon: ({ color, focused }) => (
-            <Ionicons name={focused ? 'sparkles' : 'sparkles-outline'} size={24} color={color} />
+          tabBarIcon: ({ color }) => (
+            <Ionicons name="sparkles" size={24} color={color} />
           ),
         }}
       />
@@ -69,8 +70,8 @@ export default function TabsLayout() {
         name="liked-me"
         options={{
           title: 'Likes',
-          tabBarIcon: ({ color, focused }) => (
-            <Ionicons name={focused ? 'heart-circle' : 'heart-circle-outline'} size={24} color={color} />
+          tabBarIcon: ({ color }) => (
+            <LikeIcon size={22} color={color} />
           ),
         }}
       />
