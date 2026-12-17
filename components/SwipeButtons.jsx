@@ -6,12 +6,12 @@ import LikeIcon from './LikeIcon'
 // Frosted-glass action button — undo / pass / super-like. Shared between
 // Discover's swipe card and Likes tab cards so the action controls read as
 // one consistent system across the app.
-export function GhostBtn({ icon, onPress, color, size }) {
+export function GhostBtn({ icon, onPress, color, size, renderIcon }) {
   return (
     <TouchableOpacity onPress={onPress} style={[s.ghostBtn, size && s.ghostBtnLg]}>
       <BlurView intensity={30} tint="light" style={StyleSheet.absoluteFill} />
       <View style={s.ghostBtnTint} />
-      <Ionicons name={icon} size={size ? 24 : 18} color={color} />
+      {renderIcon ? renderIcon(size ? 24 : 18) : <Ionicons name={icon} size={size ? 24 : 18} color={color} />}
     </TouchableOpacity>
   )
 }

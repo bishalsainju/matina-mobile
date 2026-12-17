@@ -387,7 +387,7 @@ export default function Discover() {
             <View style={s.overlayButtons}>
               {canUndo && <GhostBtn icon="arrow-undo" color="#FFD08A" onPress={undo} />}
               <GhostBtn icon="close" color="#fff" size onPress={() => commitSwipe('pass')} />
-              {canSuperLike && <GhostBtn icon="star" color="#8FD8FF" size onPress={() => commitSwipe('super_like')} />}
+              {canSuperLike && <GhostBtn size onPress={() => commitSwipe('super_like')} renderIcon={sz => <DiamondStamp size={sz} />} />}
               <HeartBtn onPress={() => commitSwipe('like')} />
             </View>
           </View>
