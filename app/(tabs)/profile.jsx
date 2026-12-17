@@ -250,7 +250,7 @@ export default function Profile() {
 function Section({ title, children }) {
   return (
     <View style={s.section}>
-      <GradientText style={s.sectionTitle}>{title}</GradientText>
+      <GradientText style={s.sectionTitle} colors={['#C22A48', '#8E0D22']}>{title}</GradientText>
       {children}
     </View>
   )

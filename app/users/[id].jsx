@@ -247,7 +247,7 @@ export default function UserProfile() {
 }
 
 function Section({ title, children }) {
-  return <View style={s.section}><GradientText style={s.sectionTitle}>{title}</GradientText>{children}</View>
+  return <View style={s.section}><GradientText style={s.sectionTitle} colors={['#C22A48', '#8E0D22']}>{title}</GradientText>{children}</View>
 }
 function Detail({ icon, text }) {
   return <View style={s.detail}><Ionicons name={icon} size={18} color="rgba(255,255,255,0.5)" style={{ width: 24 }} /><Text style={s.detailText}>{text}</Text></View>

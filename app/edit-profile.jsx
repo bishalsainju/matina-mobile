@@ -56,7 +56,7 @@ function Section({ title, children }) {
   return (
     <View style={s.section}>
       <View style={s.sectionHead}>
-        <Ionicons name={SECTION_ICONS[title]} size={13} color="#E31C5F" />
+        <Ionicons name={SECTION_ICONS[title]} size={13} color="#C22A48" />
         <Text style={s.sectionTitle}>{title}</Text>
       </View>
       <View style={s.card}>{children}</View>
@@ -316,7 +316,7 @@ const s = StyleSheet.create({
 
   section:      { marginBottom: 12 },
   sectionHead:  { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8, marginLeft: 4 },
-  sectionTitle: { fontSize: 11, fontWeight: '700', fontFamily: F.bold, color: '#E31C5F', textTransform: 'uppercase', letterSpacing: 1 },
+  sectionTitle: { fontSize: 11, fontWeight: '700', fontFamily: F.bold, color: '#C22A48', textTransform: 'uppercase', letterSpacing: 1 },
   card:         { backgroundColor: 'rgba(255,255,255,0.045)', borderRadius: 20, padding: 16, borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' },
 
   fieldLabel:   { fontSize: 11.5, fontWeight: '700', fontFamily: F.bold, color: 'rgba(255,255,255,0.4)', marginBottom: 9, marginTop: 2, textTransform: 'uppercase', letterSpacing: 0.6 },
