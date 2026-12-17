@@ -78,6 +78,9 @@ function ChipWrap({ options, values = [], onChange, single = false, scroll = fal
     const active = values.includes(val)
     return (
       <TouchableOpacity key={val} onPress={() => toggle(val)} style={[s.chip, active && s.chipActive]}>
+        {active && (
+          <LinearGradient colors={CARD_GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={StyleSheet.absoluteFill} />
+        )}
         {active
           ? <Ionicons name="checkmark" size={13} color="#fff" style={{ marginRight: 4 }} />
           : icon && <Ionicons name={icon} size={13} color="rgba(255,255,255,0.75)" style={{ marginRight: 4 }} />}
@@ -320,8 +323,8 @@ const s = StyleSheet.create({
   divider:      { height: 1, backgroundColor: 'rgba(255,255,255,0.08)', marginVertical: 16 },
 
   chipRow:      { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip:         { flexDirection: 'row', alignItems: 'center', borderRadius: 99, paddingHorizontal: 14, paddingVertical: 8, borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)' },
-  chipActive:   { borderWidth: 0, backgroundColor: '#FF4D6D' },
+  chip:         { flexDirection: 'row', alignItems: 'center', borderRadius: 99, paddingHorizontal: 14, paddingVertical: 8, borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)', overflow: 'hidden' },
+  chipActive:   { borderWidth: 0 },
   chipText:     { fontSize: 13, fontWeight: '500', color: 'rgba(255,255,255,0.75)' },
   chipTextActive: { color: '#fff', fontWeight: '700' },
 
