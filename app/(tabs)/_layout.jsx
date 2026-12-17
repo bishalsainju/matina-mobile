@@ -11,18 +11,17 @@ import { F } from '../../src/fonts'
 function PillTabButton({ children, onPress, accessibilityState }) {
   const focused = accessibilityState?.selected
   return (
-    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 4 }}>
+    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 4, paddingHorizontal: 6 }}>
       <View
         onTouchEnd={onPress}
         style={{
+          alignSelf: 'stretch',
           alignItems: 'center',
           justifyContent: 'center',
           gap: 3,
           paddingVertical: 7,
-          paddingHorizontal: 14,
-          borderRadius: 16,
-          backgroundColor: focused ? 'rgba(227,28,95,0.45)' : 'transparent',
-          minWidth: 64,
+          borderRadius: 18,
+          backgroundColor: focused ? 'rgba(139,13,34,0.88)' : 'transparent',
         }}
       >
         {children}
