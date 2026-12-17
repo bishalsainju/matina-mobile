@@ -25,7 +25,7 @@ const INTENT_META = {
   marriage:   { icon: 'diamond', color: '#FFD166', label: 'Marriage' },
 }
 
-function PhotoSlider({ profile, onBack }) {
+function PhotoSlider({ profile }) {
   const [slide, setSlide] = useState(0)
   const locationLine = [profile.city, profile.state, profile.country].filter(Boolean).join(', ')
 
@@ -52,10 +52,6 @@ function PhotoSlider({ profile, onBack }) {
       {!!profile.is_verified && (
         <View style={sl.verifiedBadge}><Ionicons name="checkmark" size={13} color="#fff" /></View>
       )}
-
-      <TouchableOpacity onPress={onBack} hitSlop={8} activeOpacity={0.8}>
-        <BlurView intensity={40} tint="dark" style={sl.backBtn}><Ionicons name="chevron-back" size={22} color="#fff" /></BlurView>
-      </TouchableOpacity>
 
       {/* Name/age/intent + location overlaid on the photo, matching Discover's caption treatment */}
       <View style={sl.caption} pointerEvents="none">
@@ -88,7 +84,6 @@ const sl = StyleSheet.create({
   dotsRow:      { position: 'absolute', top: 56, left: 10, right: 10, flexDirection: 'row', gap: 4 },
   dot:          { flex: 1, height: 3, borderRadius: 99, backgroundColor: 'rgba(255,255,255,0.3)' },
   dotActive:    { backgroundColor: '#fff' },
-  backBtn:      { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', position: 'absolute', top: 70, left: 14 },
   verifiedBadge:{ position: 'absolute', top: 78, right: 14, width: 28, height: 28, borderRadius: 14, backgroundColor: 'rgba(47,174,108,0.95)', alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#0D1B2A' },
   caption:      { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 20, paddingTop: 70, paddingBottom: 20 },
   captionNameRow: { flexDirection: 'row', alignItems: 'center' },
@@ -156,7 +151,7 @@ export default function UserProfile() {
       {toast ? <View style={s.toast}><Text style={s.toastText}>{toast}</Text></View> : null}
 
       <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
-        <PhotoSlider profile={profile} onBack={() => router.back()} />
+        <PhotoSlider profile={profile} />
 
         <View style={s.identity}>
           {/* Name/age/intent + location now live in PhotoSlider's caption overlay above; this block covers only long bio/details below. */}
@@ -239,7 +234,7 @@ const s = StyleSheet.create({
   intentChip: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: 'rgba(255,255,255,0.08)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)', borderRadius: 99, paddingHorizontal: 13, paddingVertical: 6 },
   intentText: { fontSize: 13, fontFamily: F.semibold, color: '#fff', fontWeight: '600' },
 
-  msgBtn:      { marginHorizontal: 20, marginBottom: 16, borderRadius: 14, paddingVertical: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', shadowColor: '#FF4D6D', shadowOpacity: 0.35, shadowRadius: 12, elevation: 5 },
+  msgBtn:      { marginHorizontal: 20, marginBottom: 16, paddingVertical: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', shadowColor: '#FF4D6D', shadowOpacity: 0.35, shadowRadius: 12, elevation: 5 },
   msgBtnText:  { fontSize: 16, fontWeight: '700', fontFamily: F.bold, color: '#fff' },
   actionRow:   { flexDirection: 'row', gap: 20, justifyContent: 'center', alignItems: 'center', marginHorizontal: 20, marginBottom: 16 },
 
