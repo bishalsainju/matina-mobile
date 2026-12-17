@@ -474,7 +474,7 @@ export default function Discover() {
               </View>
 
               <View style={s.sectionHeader}>
-                <Text style={s.sectionLabel}>Specific location</Text>
+                <Text style={[s.sectionLabel, { marginBottom: 0 }]}>Specific location</Text>
                 {!canLocFilter && <View style={s.diamondBadge}><Text style={s.diamondBadgeText}>💎 Diamond only</Text></View>}
               </View>
 
