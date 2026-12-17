@@ -25,8 +25,8 @@ function TabButton({ routeName, label, renderIcon, onPress }) {
     >
       <View
         style={{
-          width: 78,
-          height: 52,
+          width: 90,
+          height: 60,
           alignItems: 'center',
           justifyContent: 'center',
           gap: 3,
@@ -52,9 +52,9 @@ export default function TabsLayout() {
           backgroundColor: '#0D1B2A',
           borderTopColor: 'rgba(255,255,255,0.1)',
           borderTopWidth: 1,
-          height: 60 + insets.bottom,
+          height: 76 + insets.bottom,
           paddingBottom: Math.max(insets.bottom, 10),
-          paddingTop: 6,
+          paddingTop: 4,
         },
       }}
     >
