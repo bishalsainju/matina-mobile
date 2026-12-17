@@ -59,12 +59,12 @@ function LikedMeCard({ item, index, cardWidth, cardHeight, canSeeLikes, onLike, 
         </View>
       ) : (
         <View style={s.infoOverlay}>
-          <Text style={s.blurredName}>••••••</Text>
-          <View style={s.cityRow}>
-            {item.their_action === 'super_like'
-              ? <Ionicons name="star" size={11} color="rgba(255,255,255,0.6)" />
-              : <LikeIcon size={11} color="rgba(255,255,255,0.6)" />}
-            <Text style={s.blurredCity}> •••, •••</Text>
+          <View style={s.blurTextWrap}>
+            <Text style={s.realName} numberOfLines={1}>{item.name}{item.age ? `, ${item.age}` : ''}</Text>
+            {item.city ? (
+              <View style={s.cityRow}><Ionicons name="location" size={10} color="rgba(255,255,255,0.85)" /><Text style={s.realCity} numberOfLines={1}> {item.city}</Text></View>
+            ) : null}
+            <BlurView intensity={100} tint="dark" style={StyleSheet.absoluteFillObject} />
           </View>
         </View>
       )}
@@ -283,8 +283,7 @@ const s = StyleSheet.create({
 
   actionRow:  { flexDirection: 'row', gap: 8, justifyContent: 'center' },
 
-  blurredName: { fontSize: 15, fontWeight: '800', color: 'rgba(255,255,255,0.5)', letterSpacing: 3 },
-  blurredCity: { fontSize: 12, color: 'rgba(255,255,255,0.4)', letterSpacing: 2 },
+  blurTextWrap: { position: 'relative', overflow: 'hidden', alignSelf: 'flex-start', minWidth: '70%' },
 
   emptyIconWrap: { width: 64, height: 64, backgroundColor: 'rgba(255,255,255,0.06)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', alignItems: 'center', justifyContent: 'center', marginBottom: 18 },
   emptyHead:   { fontSize: 20, fontWeight: '700', fontFamily: F.bold, color: '#fff', marginBottom: 8 },
