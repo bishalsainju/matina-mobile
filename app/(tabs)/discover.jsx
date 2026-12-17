@@ -11,9 +11,11 @@ import { useFocusEffect } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
 import LikeStamp from '../../components/LikeStamp'
 import DiamondStamp from '../../components/DiamondStamp'
+import LikeIcon from '../../components/LikeIcon'
+import { GhostBtn, HeartBtn } from '../../components/SwipeButtons'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { api } from '../../src/api'
-import { colors } from '../../src/colors'
+import { colors, CARD_GRADIENT } from '../../src/colors'
 import { F } from '../../src/fonts'
 
 // Tiny 26x26 dot tile tinted coral (#FF7A59, matches the logo mark's base tone) on
@@ -34,12 +36,6 @@ const INTENT = {
   dating:     { icon: 'heart',   color: '#FF7A9E' },
   friendship: { icon: 'people',  color: '#8FD8FF' },
   marriage:   { icon: 'diamond', color: '#FFD166' },
-}
-
-function cardGradient(seed) {
-  const h = parseInt(seed) || 30
-  // Warm coral -> rose -> deep-red diagonal, shifted per profile
-  return [`hsl(${h},85%,68%)`, `hsl(${(h + 15) % 360},80%,55%)`, `hsl(${(h + 30) % 360},70%,32%)`]
 }
 
 export default function Discover() {
@@ -270,9 +266,9 @@ export default function Discover() {
     </SafeAreaView>
   )
 
-  const profile = profiles[index]
-  const grad    = profile ? cardGradient(profile.avatar_seed) : []
-  const intent  = INTENT[profile?.intent] || INTENT.dating
+  const profile  = profiles[index]
+  const intent   = INTENT[profile?.intent] || INTENT.dating
+  const photoUri = profile?.photos?.[0]
 
   return (
     <View style={s.root}>
@@ -283,15 +279,21 @@ export default function Discover() {
           {/* Dot-pattern texture — tiled 26x26 dot tile, 12% opacity over the photo */}
           <Image source={{ uri: DOT_PATTERN_URI }} style={s.dotOverlay} resizeMode="repeat" pointerEvents="none" />
 
-          {/* Gradient photo placeholder */}
+          {/* Photo, or gradient placeholder — same fixed tone for every profile */}
           <Animated.View
             style={[s.cardBg, { transform: [{ translateX: pan.x }, { translateY: pan.y }, { rotate: tilt }] }]}
             {...panResponder.panHandlers}
           >
-            <LinearGradient colors={grad} style={StyleSheet.absoluteFill} />
-            <View style={s.avatarInner}>
-              <Text style={s.avatarInitial}>{(profile.name || '?')[0]}</Text>
-            </View>
+            {photoUri ? (
+              <Image source={{ uri: photoUri }} style={StyleSheet.absoluteFill} resizeMode="cover" />
+            ) : (
+              <>
+                <LinearGradient colors={CARD_GRADIENT} style={StyleSheet.absoluteFill} />
+                <View style={s.avatarInner}>
+                  <Text style={s.avatarInitial}>{(profile.name || '?')[0]}</Text>
+                </View>
+              </>
+            )}
           </Animated.View>
 
           {/* Top scrim so header/status text stays legible */}
@@ -341,7 +343,9 @@ export default function Discover() {
               <Text style={s.name} numberOfLines={1}>
                 {profile.name}<Text style={s.age}> {profile.age}</Text>
               </Text>
-              <Ionicons name={intent.icon} size={18} color={intent.color} style={{ marginLeft: 8 }} />
+              {profile?.intent === 'dating'
+                ? <LikeIcon size={18} color={intent.color} style={{ marginLeft: 8 }} />
+                : <Ionicons name={intent.icon} size={18} color={intent.color} style={{ marginLeft: 8 }} />}
             </View>
 
             {photoIndex === 0 && profile.city ? (
@@ -573,28 +577,6 @@ function Chip({ icon, text }) {
   )
 }
 
-// Frosted-glass action button — undo / pass / super-like
-function GhostBtn({ icon, onPress, color, size }) {
-  return (
-    <TouchableOpacity onPress={onPress} style={[s.ghostBtn, size && s.ghostBtnLg]}>
-      <BlurView intensity={30} tint="light" style={StyleSheet.absoluteFill} />
-      <View style={s.ghostBtnTint} />
-      <Ionicons name={icon} size={size ? 24 : 18} color={color} />
-    </TouchableOpacity>
-  )
-}
-
-// The like CTA — same glass treatment, warm pink tint + glow
-function HeartBtn({ onPress }) {
-  return (
-    <TouchableOpacity onPress={onPress} activeOpacity={0.85} style={s.heartBtn}>
-      <BlurView intensity={30} tint="light" style={StyleSheet.absoluteFill} />
-      <View style={s.heartBtnTint} />
-      <Ionicons name="heart" size={29} color="#fff" />
-    </TouchableOpacity>
-  )
-}
-
 const s = StyleSheet.create({
   root:   { flex: 1, backgroundColor: '#0D1B2A' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, backgroundColor: '#0D1B2A' },
@@ -637,11 +619,6 @@ const s = StyleSheet.create({
   chipText:    { fontSize: 12, fontFamily: F.semibold, color: '#fff' },
 
   overlayButtons: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 16, marginTop: 22 },
-  ghostBtn:       { width: 48, height: 48, borderRadius: 24, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(255,255,255,0.3)', alignItems: 'center', justifyContent: 'center' },
-  ghostBtnLg:     { width: 58, height: 58, borderRadius: 29 },
-  ghostBtnTint:   { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(255,255,255,0.16)' },
-  heartBtn:       { width: 70, height: 70, borderRadius: 35, overflow: 'hidden', borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.45)', alignItems: 'center', justifyContent: 'center', shadowColor: '#FF4D6D', shadowOpacity: 0.4, shadowRadius: 16, elevation: 8 },
-  heartBtnTint:   { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(255,120,140,0.32)' },
 
   toast:     { position: 'absolute', top: 100, alignSelf: 'center', backgroundColor: 'rgba(0,0,0,0.78)', paddingHorizontal: 20, paddingVertical: 10, borderRadius: 20, zIndex: 999 },
   toastText: { color: '#fff', fontWeight: '600', fontFamily: F.semibold, fontSize: 14 },

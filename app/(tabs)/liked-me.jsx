@@ -11,6 +11,8 @@ import { BlurView } from 'expo-blur'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { api } from '../../src/api'
 import { CARD_GRADIENT } from '../../src/colors'
+import LikeIcon from '../../components/LikeIcon'
+import { GhostBtn, HeartBtn } from '../../components/SwipeButtons'
 import { F } from '../../src/fonts'
 
 function LikedMeCard({ item, index, cardWidth, canSeeLikes, onLike, onPass }) {
@@ -48,18 +50,19 @@ function LikedMeCard({ item, index, cardWidth, canSeeLikes, onLike, onPass }) {
             <View style={s.cityRow}><Ionicons name="location" size={10} color="rgba(255,255,255,0.85)" /><Text style={s.realCity} numberOfLines={1}> {item.city}</Text></View>
           ) : null}
           <View style={s.actionRow}>
-            <TouchableOpacity onPress={e => { e.stopPropagation?.(); onPass(item) }} activeOpacity={0.8}>
-              <BlurView intensity={40} tint="dark" style={s.glassBtn}><Ionicons name="close" size={16} color="#fff" /></BlurView>
-            </TouchableOpacity>
-            <TouchableOpacity onPress={e => { e.stopPropagation?.(); onLike(item) }} activeOpacity={0.8}>
-              <LinearGradient colors={['#FF7A59', '#FF4D6D']} style={s.glassBtn}><Ionicons name="heart" size={16} color="#fff" /></LinearGradient>
-            </TouchableOpacity>
+            <GhostBtn icon="close" color="#fff" onPress={e => { e?.stopPropagation?.(); onPass(item) }} />
+            <HeartBtn size onPress={e => { e?.stopPropagation?.(); onLike(item) }} />
           </View>
         </View>
       ) : (
         <View style={s.infoOverlay}>
           <Text style={s.blurredName}>••••••</Text>
-          <View style={s.cityRow}><Ionicons name={item.their_action === 'super_like' ? 'star' : 'heart'} size={11} color="rgba(255,255,255,0.6)" /><Text style={s.blurredCity}> •••, •••</Text></View>
+          <View style={s.cityRow}>
+            {item.their_action === 'super_like'
+              ? <Ionicons name="star" size={11} color="rgba(255,255,255,0.6)" />
+              : <LikeIcon size={11} color="rgba(255,255,255,0.6)" />}
+            <Text style={s.blurredCity}> •••, •••</Text>
+          </View>
         </View>
       )}
     </TouchableOpacity>
@@ -74,7 +77,7 @@ function ILikedCard({ item, index, cardWidth }) {
         <Text style={s.avatarInitial}>{(item.name || '?')[0]}</Text>
       </LinearGradient>
       {!!item.matched && (
-        <View style={s.matchedBadge}><Ionicons name="heart" size={12} color="#fff" /></View>
+        <View style={s.matchedBadge}><LikeIcon size={12} color="#fff" /></View>
       )}
       <View style={s.infoOverlay}>
         <Text style={s.realName} numberOfLines={1}>{item.name}{item.age ? `, ${item.age}` : ''}</Text>
@@ -241,27 +244,27 @@ const s = StyleSheet.create({
   toastText: { color: '#fff', fontWeight: '600', fontSize: 14 },
 
   tabBar:        { flexDirection: 'row', gap: 10, paddingHorizontal: 16, paddingTop: 16, paddingBottom: 4 },
-  tabBtn:        { flex: 1, paddingVertical: 13, alignItems: 'center', borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.05)' },
+  tabBtn:        { flex: 1, paddingVertical: 13, alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.05)' },
   tabBtnActive:  { backgroundColor: 'rgba(255,255,255,0.14)' },
   tabBtnText:    { fontSize: 14, fontWeight: '600', fontFamily: F.semibold, color: 'rgba(255,255,255,0.5)' },
   tabBtnTextActive: { color: '#fff' },
 
   headerSection: { paddingHorizontal: 16, paddingTop: 16, paddingBottom: 4 },
 
-  banner:         { backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: 14, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 16, borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' },
+  banner:         { backgroundColor: 'rgba(255,255,255,0.05)', padding: 14, flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 16, borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' },
   bannerUnlocked: { borderColor: 'rgba(123,224,160,0.4)' },
-  bannerIconWrap: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  bannerIconWrap: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center' },
   bannerText:     { flex: 1, fontSize: 13, fontFamily: F.medium, color: 'rgba(255,255,255,0.75)' },
-  upgradeBtn:     { flexDirection: 'row', alignItems: 'center', borderRadius: 20, paddingHorizontal: 12, paddingVertical: 7 },
+  upgradeBtn:     { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 7 },
   upgradeBtnText: { color: '#fff', fontSize: 12, fontWeight: '700', fontFamily: F.bold },
 
   listContent: { paddingHorizontal: 16, paddingBottom: 100 },
 
-  card:          { borderRadius: 16, overflow: 'hidden', aspectRatio: 0.72 },
+  card:          { overflow: 'hidden', aspectRatio: 0.72 },
   cardBg:        { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center' },
   lockedFill:    { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.25)' },
   avatarInitial: { fontSize: 44, fontWeight: '800', fontFamily: F.extrabold, color: '#fff' },
-  superBadge:    { position: 'absolute', top: 10, right: 10, width: 26, height: 26, borderRadius: 13, backgroundColor: '#FFD166', alignItems: 'center', justifyContent: 'center', zIndex: 2 },
+  superBadge:    { position: 'absolute', top: 10, right: 10, width: 26, height: 26, backgroundColor: '#FFD166', alignItems: 'center', justifyContent: 'center', zIndex: 2 },
 
   infoOverlay:   { position: 'absolute', bottom: 0, left: 0, right: 0, padding: 10, backgroundColor: 'rgba(13,27,42,0.35)' },
   realName:      { fontSize: 13, fontWeight: '700', fontFamily: F.bold, color: '#fff', marginBottom: 2 },
@@ -269,15 +272,14 @@ const s = StyleSheet.create({
   realCity:      { fontSize: 11, fontFamily: F.regular, color: 'rgba(255,255,255,0.85)' },
   matchedTagRow: { flexDirection: 'row', alignItems: 'center', marginTop: 2 },
   matchedTag:    { fontSize: 11, fontFamily: F.bold, color: '#7BE0A0', fontWeight: '700' },
-  matchedBadge:  { position: 'absolute', top: 10, right: 10, width: 26, height: 26, borderRadius: 13, backgroundColor: '#FF4D6D', alignItems: 'center', justifyContent: 'center', zIndex: 2 },
+  matchedBadge:  { position: 'absolute', top: 10, right: 10, width: 26, height: 26, backgroundColor: '#FF4D6D', alignItems: 'center', justifyContent: 'center', zIndex: 2 },
 
-  actionRow:  { flexDirection: 'row', gap: 8 },
-  glassBtn:   { flex: 1, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  actionRow:  { flexDirection: 'row', gap: 8, justifyContent: 'center' },
 
   blurredName: { fontSize: 15, fontWeight: '800', color: 'rgba(255,255,255,0.5)', letterSpacing: 3 },
   blurredCity: { fontSize: 12, color: 'rgba(255,255,255,0.4)', letterSpacing: 2 },
 
-  emptyIconWrap: { width: 64, height: 64, borderRadius: 32, backgroundColor: 'rgba(255,255,255,0.06)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', alignItems: 'center', justifyContent: 'center', marginBottom: 18 },
+  emptyIconWrap: { width: 64, height: 64, backgroundColor: 'rgba(255,255,255,0.06)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', alignItems: 'center', justifyContent: 'center', marginBottom: 18 },
   emptyHead:   { fontSize: 20, fontWeight: '700', fontFamily: F.bold, color: '#fff', marginBottom: 8 },
   emptyBody:   { fontSize: 14, fontFamily: F.regular, color: 'rgba(255,255,255,0.5)' },
 })

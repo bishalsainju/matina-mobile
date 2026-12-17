@@ -1,6 +1,7 @@
 import { Tabs } from 'expo-router'
-import { View, Text } from 'react-native'
+import { View, Text, StyleSheet } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
+import { BlurView } from 'expo-blur'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { F } from '../../src/fonts'
 
@@ -40,9 +41,14 @@ export default function TabsLayout() {
         tabBarActiveTintColor: '#FF7A9E',
         tabBarInactiveTintColor: 'rgba(255,255,255,0.5)',
         tabBarButton: (props) => <PillTabButton {...props} />,
+        tabBarBackground: () => (
+          <BlurView intensity={50} tint="dark" style={StyleSheet.absoluteFill}>
+            <View style={{ flex: 1, backgroundColor: 'rgba(13,27,42,0.55)' }} />
+          </BlurView>
+        ),
         tabBarStyle: {
-          backgroundColor: '#0D1B2A',
-          borderTopColor: 'rgba(255,255,255,0.08)',
+          backgroundColor: 'transparent',
+          borderTopColor: 'rgba(255,255,255,0.1)',
           borderTopWidth: 1,
           height: 54 + insets.bottom,
           paddingBottom: Math.max(insets.bottom, 10),

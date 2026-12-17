@@ -10,6 +10,8 @@ import { LinearGradient } from 'expo-linear-gradient'
 import * as ImagePicker from 'expo-image-picker'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { api } from '../../src/api'
+import { CARD_GRADIENT } from '../../src/colors'
+import LikeIcon from '../../components/LikeIcon'
 import { F } from '../../src/fonts'
 
 // Intent glyph — heart (dating), people (friendship), diamond (marriage). Same map as Discover.
@@ -121,7 +123,7 @@ export default function Profile() {
             {firstPhoto ? (
               <Image source={{ uri: firstPhoto }} style={s.avatarPhoto} />
             ) : (
-              <LinearGradient colors={['#FF7A59', '#FF4D6D', '#C22A48']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.avatar}>
+              <LinearGradient colors={CARD_GRADIENT} style={s.avatar}>
                 <Text style={s.avatarInitial}>{(profile.name || '?')[0]}</Text>
               </LinearGradient>
             )}
@@ -144,7 +146,9 @@ export default function Profile() {
                 if (!m) return null
                 return (
                   <View key={id} style={s.intentChip}>
-                    <Ionicons name={m.icon} size={13} color={m.color} />
+                    {id === 'dating'
+                      ? <LikeIcon size={13} color={m.color} />
+                      : <Ionicons name={m.icon} size={13} color={m.color} />}
                     <Text style={s.intentText}>{m.label}</Text>
                   </View>
                 )

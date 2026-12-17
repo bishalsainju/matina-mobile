@@ -6,6 +6,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useRouter, useLocalSearchParams } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
+import LikeIcon from '../../components/LikeIcon'
 import { LinearGradient } from 'expo-linear-gradient'
 import { BlurView } from 'expo-blur'
 import { api } from '../../src/api'
@@ -60,7 +61,10 @@ function PhotoSlider({ profile, onBack }) {
           <Text style={sl.captionName} numberOfLines={1}>{profile.name}<Text style={sl.captionAge}> {profile.age}</Text></Text>
           {(Array.isArray(profile.intent) ? profile.intent : [profile.intent]).map(idKey => {
             const m = INTENT_META[idKey]
-            return m ? <Ionicons key={idKey} name={m.icon} size={19} color={m.color} style={{ marginLeft: 8 }} /> : null
+            if (!m) return null
+            return idKey === 'dating'
+              ? <LikeIcon key={idKey} size={19} color={m.color} style={{ marginLeft: 8 }} />
+              : <Ionicons key={idKey} name={m.icon} size={19} color={m.color} style={{ marginLeft: 8 }} />
           })}
         </View>
         {locationLine ? (
@@ -173,7 +177,7 @@ export default function UserProfile() {
             </TouchableOpacity>
             <TouchableOpacity onPress={handleLike} activeOpacity={0.85} style={{ flex: 1 }}>
               <LinearGradient colors={['#FF7A59', '#FF4D6D']} style={s.likeBtn}>
-                <Ionicons name="heart" size={18} color="#fff" />
+                <LikeIcon size={18} color="#fff" />
                 <Text style={s.likeBtnText}>Like</Text>
               </LinearGradient>
             </TouchableOpacity>
@@ -230,7 +234,7 @@ export default function UserProfile() {
             </TouchableOpacity>
             <TouchableOpacity onPress={handleLike} activeOpacity={0.85} style={{ flex: 1 }}>
               <LinearGradient colors={['#FF7A59', '#FF4D6D']} style={s.likeBtn}>
-                <Ionicons name="heart" size={18} color="#fff" />
+                <LikeIcon size={18} color="#fff" />
                 <Text style={s.likeBtnText}>Like</Text>
               </LinearGradient>
             </TouchableOpacity>

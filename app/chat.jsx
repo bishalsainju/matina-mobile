@@ -124,7 +124,7 @@ export default function Chat() {
                 )}
                 <View style={{ maxWidth: '72%' }}>
                   {mine ? (
-                    <LinearGradient colors={['#FF7A59', '#FF4D6D']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[s.bubble, s.bubbleMine]}>
+                    <LinearGradient colors={CARD_GRADIENT} style={[s.bubble, s.bubbleMine]}>
                       <Text style={[s.bubbleText, s.bubbleTextMine]}>{item.content}</Text>
                     </LinearGradient>
                   ) : (
@@ -153,7 +153,7 @@ export default function Chat() {
             multiline
           />
           <TouchableOpacity onPress={send} disabled={!text.trim()} style={{ opacity: text.trim() ? 1 : 0.38 }}>
-            <LinearGradient colors={['#FF7A59', '#FF4D6D']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.sendBtn}>
+            <LinearGradient colors={CARD_GRADIENT} style={s.sendBtn}>
               <Ionicons name="send" size={18} color="#fff" />
             </LinearGradient>
           </TouchableOpacity>
