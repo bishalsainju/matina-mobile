@@ -651,7 +651,7 @@ const s = StyleSheet.create({
 
   sheetScrim:  { flex: 1, backgroundColor: 'rgba(0,0,0,0.25)', justifyContent: 'flex-end' },
   sheet:       { borderTopLeftRadius: 26, borderTopRightRadius: 26, maxHeight: '88%', overflow: 'hidden' },
-  sheetTint:   { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(20,26,38,0.42)' },
+  sheetTint:   { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(43,7,19,0.6)' },
   handle:      { width: 40, height: 4, borderRadius: 99, backgroundColor: 'rgba(255,255,255,0.25)', alignSelf: 'center', marginTop: 12, marginBottom: 4 },
   sheetHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.1)' },
   sheetHeaderSide: { width: 60 },
