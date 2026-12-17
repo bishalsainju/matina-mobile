@@ -4,10 +4,10 @@ import {
   TouchableOpacity, KeyboardAvoidingView, Platform, Alert,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
+import { LinearGradient } from 'expo-linear-gradient'
 import { useRouter, useLocalSearchParams } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
 import { api } from '../src/api'
-import { colors } from '../src/colors'
 import { F } from '../src/fonts'
 
 const TOTAL_STEPS = 5
@@ -157,7 +157,7 @@ export default function Onboarding() {
       <View style={s.topRow}>
         {step > 1 ? (
           <TouchableOpacity onPress={back} hitSlop={12} style={s.backBtn}>
-            <Ionicons name="chevron-back" size={22} color={colors.fg2} />
+            <Ionicons name="chevron-back" size={22} color="#fff" />
           </TouchableOpacity>
         ) : <View style={s.backBtn} />}
         <Text style={s.stepCount}>{step} of {TOTAL_STEPS}</Text>
@@ -193,7 +193,7 @@ export default function Onboarding() {
               <TextInput
                 style={s.input}
                 placeholder="e.g. 26"
-                placeholderTextColor={colors.fg3}
+                placeholderTextColor={'rgba(255,255,255,0.5)'}
                 value={age}
                 onChangeText={t => setAge(t.replace(/[^0-9]/g, ''))}
                 keyboardType="numeric"
@@ -212,7 +212,7 @@ export default function Onboarding() {
               <TextInput
                 style={s.input}
                 placeholder="e.g. Dallas, London…"
-                placeholderTextColor={colors.fg3}
+                placeholderTextColor={'rgba(255,255,255,0.5)'}
                 value={city}
                 onChangeText={setCity}
               />
@@ -229,7 +229,7 @@ export default function Onboarding() {
               <TextInput
                 style={[s.input, s.bioInput]}
                 placeholder="Tell people who you are, what you love, what makes you you…"
-                placeholderTextColor={colors.fg3}
+                placeholderTextColor={'rgba(255,255,255,0.5)'}
                 value={bio}
                 onChangeText={t => setBio(t.slice(0, 500))}
                 multiline
@@ -255,16 +255,19 @@ export default function Onboarding() {
       {/* Next / Finish button */}
       <View style={s.footer}>
         <TouchableOpacity
-          style={[s.nextBtn, !canProceed() && s.nextBtnDisabled]}
           onPress={next}
           disabled={saving}
+          activeOpacity={0.85}
+          style={!canProceed() && s.nextBtnDisabled}
         >
-          <Text style={s.nextBtnText}>
-            {saving ? 'Saving…' : step === TOTAL_STEPS ? 'Finish & Explore 🎉' : 'Continue'}
-          </Text>
-          {!saving && step < TOTAL_STEPS && (
-            <Ionicons name="arrow-forward" size={18} color="#fff" style={{ marginLeft: 6 }} />
-          )}
+          <LinearGradient colors={['#FF7A59', '#FF4D6D', '#C22A48']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.nextBtn}>
+            <Text style={s.nextBtnText}>
+              {saving ? 'Saving…' : step === TOTAL_STEPS ? 'Finish & Explore 🎉' : 'Continue'}
+            </Text>
+            {!saving && step < TOTAL_STEPS && (
+              <Ionicons name="arrow-forward" size={18} color="#fff" style={{ marginLeft: 6 }} />
+            )}
+          </LinearGradient>
         </TouchableOpacity>
       </View>
     </SafeAreaView>
@@ -273,30 +276,30 @@ export default function Onboarding() {
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
 const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.bg },
+  root: { flex: 1, backgroundColor: '#0D1B2A' },
 
-  progressTrack: { height: 5, backgroundColor: colors.border },
-  progressFill:  { height: 5, backgroundColor: colors.primary, borderRadius: 99 },
+  progressTrack: { height: 5, backgroundColor: 'rgba(255,255,255,0.12)' },
+  progressFill:  { height: 5, backgroundColor: '#FF4D6D', borderRadius: 99 },
 
   topRow:   { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 12 },
   backBtn:  { width: 36, alignItems: 'flex-start' },
-  stepCount:{ fontSize: 13, fontWeight: '600', fontFamily: F.semibold, color: colors.fg3 },
+  stepCount:{ fontSize: 13, fontWeight: '600', fontFamily: F.semibold, color: 'rgba(255,255,255,0.5)' },
   skipBtn:  { width: 36, alignItems: 'flex-end' },
-  skipText: { fontSize: 14, fontFamily: F.medium, color: colors.fg3 },
+  skipText: { fontSize: 14, fontFamily: F.medium, color: 'rgba(255,255,255,0.5)' },
 
   body: { paddingHorizontal: 24, paddingTop: 12, paddingBottom: 24 },
 
-  greeting:  { fontSize: 28, fontWeight: '700', fontFamily: F.bold, color: colors.fg1, marginBottom: 6 },
-  question:  { fontSize: 28, fontWeight: '700', fontFamily: F.bold, color: colors.fg1, marginBottom: 8 },
-  hint:      { fontSize: 14, fontFamily: F.regular, color: colors.fg3, marginBottom: 20, lineHeight: 20 },
-  subLabel:  { fontSize: 14, fontWeight: '600', fontFamily: F.semibold, color: colors.fg2, marginBottom: 10 },
-  charCount: { fontSize: 12, fontFamily: F.regular, color: colors.fg3, textAlign: 'right', marginTop: 4 },
+  greeting:  { fontSize: 28, fontWeight: '700', fontFamily: F.bold, color: '#fff', marginBottom: 6 },
+  question:  { fontSize: 28, fontWeight: '700', fontFamily: F.bold, color: '#fff', marginBottom: 8 },
+  hint:      { fontSize: 14, fontFamily: F.regular, color: 'rgba(255,255,255,0.5)', marginBottom: 20, lineHeight: 20 },
+  subLabel:  { fontSize: 14, fontWeight: '600', fontFamily: F.semibold, color: 'rgba(255,255,255,0.75)', marginBottom: 10 },
+  charCount: { fontSize: 12, fontFamily: F.regular, color: 'rgba(255,255,255,0.5)', textAlign: 'right', marginTop: 4 },
 
-  input:    { borderWidth: 1.5, borderColor: colors.border, borderRadius: 14, paddingHorizontal: 16, paddingVertical: 13, fontSize: 16, fontFamily: F.regular, color: colors.fg1, backgroundColor: colors.card },
+  input:    { borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.12)', borderRadius: 14, paddingHorizontal: 16, paddingVertical: 13, fontSize: 16, fontFamily: F.regular, color: '#fff', backgroundColor: 'rgba(255,255,255,0.05)' },
   bioInput: { height: 160, textAlignVertical: 'top' },
 
-  footer:      { padding: 20, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.bg },
-  nextBtn:     { backgroundColor: colors.primary, borderRadius: 14, paddingVertical: 16, alignItems: 'center', flexDirection: 'row', justifyContent: 'center' },
+  footer:      { padding: 20, paddingTop: 12, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.12)', backgroundColor: '#0D1B2A' },
+  nextBtn:     { backgroundColor: '#FF4D6D', borderRadius: 14, paddingVertical: 16, alignItems: 'center', flexDirection: 'row', justifyContent: 'center' },
   nextBtnDisabled: { opacity: 0.4 },
   nextBtnText: { fontSize: 16, fontWeight: '700', fontFamily: F.bold, color: '#fff' },
 })
@@ -304,8 +307,8 @@ const s = StyleSheet.create({
 const c = StyleSheet.create({
   chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   chipRow:  { flexDirection: 'row', gap: 10, paddingBottom: 4 },
-  chip:     { borderRadius: 99, paddingHorizontal: 18, paddingVertical: 11, borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.card },
-  chipActive:     { backgroundColor: colors.primary, borderColor: colors.primary },
-  chipText:       { fontSize: 15, fontFamily: F.medium, color: colors.fg2 },
+  chip:     { borderRadius: 99, paddingHorizontal: 18, paddingVertical: 11, borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.12)', backgroundColor: 'rgba(255,255,255,0.05)' },
+  chipActive:     { backgroundColor: '#FF4D6D', borderColor: '#FF4D6D' },
+  chipText:       { fontSize: 15, fontFamily: F.medium, color: 'rgba(255,255,255,0.75)' },
   chipTextActive: { color: '#fff', fontFamily: F.semibold },
 })

@@ -9,12 +9,8 @@ import { Ionicons } from '@expo/vector-icons'
 import { LinearGradient } from 'expo-linear-gradient'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { api } from '../src/api'
+import { CARD_GRADIENT } from '../src/colors'
 import { F } from '../src/fonts'
-
-function avatarTone(seed) {
-  const TONES = ['#FF7A59', '#FF4D6D', '#E8395A', '#C22A48']
-  return TONES[(parseInt(seed) || 0) % TONES.length]
-}
 
 function formatTime(ts) {
   if (!ts) return ''
@@ -39,8 +35,6 @@ export default function Chat() {
   const [loading, setLoading]   = useState(true)
   const [myId, setMyId]         = useState(null)
   const listRef = useRef(null)
-
-  const bgColor = avatarTone(seed)
 
   useEffect(() => {
     api.me().then(p => setMyId(p.user_id)).catch(() => {})
@@ -90,9 +84,9 @@ export default function Chat() {
           onPress={() => router.push(`/users/${id}`)}
           activeOpacity={0.7}
         >
-          <View style={[s.headerAvatar, { backgroundColor: bgColor }]}>
+          <LinearGradient colors={CARD_GRADIENT} style={s.headerAvatar}>
             <Text style={s.headerAvatarInitial}>{(name || '?')[0]}</Text>
-          </View>
+          </LinearGradient>
           <View style={{ flexShrink: 1 }}>
             <Text style={s.headerName} numberOfLines={1}>{name}</Text>
             <Text style={s.headerSub}>View profile</Text>
@@ -123,9 +117,9 @@ export default function Chat() {
               <View style={[s.msgRow, mine ? s.msgRowMine : s.msgRowTheirs]}>
                 {!mine && (
                   isFirst
-                    ? <View style={[s.msgAvatar, { backgroundColor: bgColor }]}>
+                    ? <LinearGradient colors={CARD_GRADIENT} style={s.msgAvatar}>
                         <Text style={s.msgAvatarInitial}>{(name || '?')[0]}</Text>
-                      </View>
+                      </LinearGradient>
                     : <View style={s.msgAvatarSpacer} />
                 )}
                 <View style={{ maxWidth: '72%' }}>

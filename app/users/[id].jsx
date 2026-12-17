@@ -9,10 +9,12 @@ import { Ionicons } from '@expo/vector-icons'
 import { LinearGradient } from 'expo-linear-gradient'
 import { BlurView } from 'expo-blur'
 import { api } from '../../src/api'
+import { CARD_GRADIENT } from '../../src/colors'
 import { F } from '../../src/fonts'
 
 const SCREEN_W = Dimensions.get('window').width
 const SLIDER_H = Math.round(SCREEN_W * 4 / 3)
+const SLIDE_COUNT = 3
 
 const INTENT_META = {
   friendship: { icon: 'people', color: '#8FD8FF', label: 'Friendship' },
@@ -20,35 +22,28 @@ const INTENT_META = {
   marriage:   { icon: 'diamond', color: '#FFD166', label: 'Marriage' },
 }
 
-const TONES = ['#FF7A59', '#FF4D6D', '#E8395A']
-function cardTones(seed) {
-  const base = parseInt(seed) || 0
-  return [TONES[base % 3], TONES[(base + 1) % 3], TONES[(base + 2) % 3]]
-}
-
 function PhotoSlider({ profile, onBack }) {
   const [slide, setSlide] = useState(0)
-  const photos = cardTones(profile.avatar_seed)
   const locationLine = [profile.city, profile.state, profile.country].filter(Boolean).join(', ')
 
   function handleTap(e) {
     const x = e.nativeEvent.locationX
-    setSlide(s => x > SCREEN_W / 2 ? Math.min(s + 1, photos.length - 1) : Math.max(s - 1, 0))
+    setSlide(s => x > SCREEN_W / 2 ? Math.min(s + 1, SLIDE_COUNT - 1) : Math.max(s - 1, 0))
   }
 
   return (
     <View style={sl.container}>
       <TouchableOpacity activeOpacity={1} onPress={handleTap} style={sl.tapArea}>
-        <View style={[sl.slide, { backgroundColor: photos[slide] }]}>
+        <LinearGradient colors={CARD_GRADIENT} style={sl.slide}>
           <View style={sl.initialWrap}><Text style={sl.initial}>{(profile.name || '?')[0]}</Text></View>
-        </View>
+        </LinearGradient>
       </TouchableOpacity>
 
       <LinearGradient colors={['rgba(13,27,42,0.55)', 'transparent']} style={sl.topFade} pointerEvents="none" />
       <LinearGradient colors={['transparent', 'rgba(13,27,42,0.5)', 'rgba(13,27,42,0.95)']} locations={[0, 0.4, 1]} style={sl.bottomFade} pointerEvents="none" />
 
       <View style={sl.dotsRow}>
-        {photos.map((_, i) => <View key={i} style={[sl.dot, i === slide && sl.dotActive]} />)}
+        {Array.from({ length: SLIDE_COUNT }).map((_, i) => <View key={i} style={[sl.dot, i === slide && sl.dotActive]} />)}
       </View>
 
       {!!profile.is_verified && (

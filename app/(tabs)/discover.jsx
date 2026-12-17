@@ -5,9 +5,12 @@ import {
   Modal, TextInput, Switch, Image,
 } from 'react-native'
 import { BlurView } from 'expo-blur'
+import { LinearGradient } from 'expo-linear-gradient'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useFocusEffect } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
+import LikeStamp from '../../components/LikeStamp'
+import DiamondStamp from '../../components/DiamondStamp'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { api } from '../../src/api'
 import { colors } from '../../src/colors'
@@ -285,8 +288,7 @@ export default function Discover() {
             style={[s.cardBg, { transform: [{ translateX: pan.x }, { translateY: pan.y }, { rotate: tilt }] }]}
             {...panResponder.panHandlers}
           >
-            {/* Swap for a real <LinearGradient colors={grad}> once photo pipeline lands */}
-            <View style={[StyleSheet.absoluteFill, { backgroundColor: grad[1] }]} />
+            <LinearGradient colors={grad} style={StyleSheet.absoluteFill} />
             <View style={s.avatarInner}>
               <Text style={s.avatarInitial}>{(profile.name || '?')[0]}</Text>
             </View>
@@ -321,15 +323,15 @@ export default function Discover() {
           {profile.is_verified && <View style={s.verifiedBadge}><Text style={s.verifiedTick}>✓</Text></View>}
 
           {/* Swipe stamps */}
-          <Animated.View style={[s.likeStamp, { opacity: likeOpacity }]} pointerEvents="none">
-            <Text style={s.likeStampText}>LIKE</Text>
+          <Animated.View style={[s.stampCenter, { opacity: likeOpacity }]} pointerEvents="none">
+            <LikeStamp size={150} />
           </Animated.View>
-          <Animated.View style={[s.passStamp, { opacity: passOpacity }]} pointerEvents="none">
-            <Text style={s.passStampText}>PASS</Text>
+          <Animated.View style={[s.stampCenter, { opacity: passOpacity }]} pointerEvents="none">
+            <Text style={s.passStampText}>×</Text>
           </Animated.View>
           {canSuperLike && (
-            <Animated.View style={[s.superStampWrap, { opacity: superLikeOpacity }]} pointerEvents="none">
-              <View style={s.superStamp}><Text style={s.superStampText}>SUPER LIKE</Text></View>
+            <Animated.View style={[s.stampCenter, { opacity: superLikeOpacity }]} pointerEvents="none">
+              <DiamondStamp size={150} />
             </Animated.View>
           )}
 
@@ -621,13 +623,8 @@ const s = StyleSheet.create({
   verifiedBadge: { position: 'absolute', top: 80, right: 18, width: 24, height: 24, borderRadius: 12, backgroundColor: 'rgba(47,174,108,0.9)', alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: '#fff' },
   verifiedTick:  { color: '#fff', fontWeight: '800', fontSize: 10 },
 
-  likeStamp:     { position: 'absolute', top: 100, left: 16, borderWidth: 3, borderColor: '#22C55E', borderRadius: 8, paddingHorizontal: 10, paddingVertical: 5, transform: [{ rotate: '-15deg' }] },
-  likeStampText: { color: '#22C55E', fontWeight: '900', fontFamily: F.extrabold, fontSize: 22 },
-  passStamp:     { position: 'absolute', top: 100, right: 16, borderWidth: 3, borderColor: '#EF4444', borderRadius: 8, paddingHorizontal: 10, paddingVertical: 5, transform: [{ rotate: '15deg' }] },
-  passStampText: { color: '#EF4444', fontWeight: '900', fontFamily: F.extrabold, fontSize: 22 },
-  superStampWrap:{ position: 'absolute', top: '38%', left: 0, right: 0, alignItems: 'center' },
-  superStamp:    { borderWidth: 3, borderColor: '#F59E0B', borderRadius: 8, paddingHorizontal: 16, paddingVertical: 8 },
-  superStampText:{ color: '#F59E0B', fontWeight: '900', fontFamily: F.extrabold, fontSize: 20 },
+  stampCenter:   { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, alignItems: 'center', justifyContent: 'center' },
+  passStampText: { color: '#FFFFFF', fontWeight: '400', fontSize: 200, includeFontPadding: false, transform: [{ scaleY: 1.25 }], textShadowColor: 'rgba(0,0,0,0.6)', textShadowRadius: 16, textShadowOffset: { width: 0, height: 6 } },
 
   infoOverlay: { position: 'absolute', bottom: 0, left: 0, right: 0, paddingHorizontal: 22, paddingTop: 110, paddingBottom: 30 },
   nameRow:     { flexDirection: 'row', alignItems: 'center' },

@@ -3,7 +3,6 @@ import { View, Text, TouchableOpacity, StyleSheet, Alert, Platform } from "react
 import * as WebBrowser from "expo-web-browser";
 import * as Google from "expo-auth-session/providers/google";
 import { Ionicons } from "@expo/vector-icons";
-import { colors } from "./colors";
 
 // ─── OAuth credentials — fill these in after setting up your developer apps ──
 //
@@ -136,11 +135,11 @@ export default function SocialButtons({ onAuth, loading }) {
 
 const s = StyleSheet.create({
   divider: { flexDirection: "row", alignItems: "center", marginVertical: 20 },
-  line: { flex: 1, height: 1, backgroundColor: colors.border },
+  line: { flex: 1, height: 1, backgroundColor: "rgba(255,255,255,0.1)" },
   dividerText: {
     marginHorizontal: 12,
     fontSize: 13,
-    color: colors.fg3,
+    color: "rgba(255,255,255,0.5)",
     fontWeight: "500",
   },
 
@@ -148,13 +147,13 @@ const s = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    borderWidth: 1.5,
-    borderColor: colors.border,
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.18)",
     borderRadius: 12,
     paddingVertical: 13,
     marginBottom: 12,
-    backgroundColor: colors.card,
+    backgroundColor: "rgba(255,255,255,0.06)",
   },
   icon: { marginRight: 10 },
-  btnText: { fontSize: 15, fontWeight: "600", color: colors.fg1 },
+  btnText: { fontSize: 15, fontWeight: "600", color: "#fff" },
 });

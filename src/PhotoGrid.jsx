@@ -81,8 +81,8 @@ export default function PhotoGrid({ photos, onChange }) {
               disabled={uploading !== null}
             >
               {uploading === i
-                ? <ActivityIndicator size="small" color="rgba(255,255,255,0.5)" />
-                : <Ionicons name="add" size={28} color="rgba(255,255,255,0.5)" />}
+                ? <ActivityIndicator size="small" color="#9299A6" />
+                : <Ionicons name="add" size={28} color="#9299A6" />}
             </TouchableOpacity>
           )}
         </View>
@@ -93,9 +93,9 @@ export default function PhotoGrid({ photos, onChange }) {
 
 const pg = StyleSheet.create({
   grid:          { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  slot:          { width: '31%', aspectRatio: 3/4, borderRadius: 12, overflow: 'hidden', backgroundColor: 'rgba(255,255,255,0.04)' },
+  slot:          { width: '31%', aspectRatio: 3/4, borderRadius: 12, overflow: 'hidden', backgroundColor: '#F2F3F6' },
   image:         { width: '100%', height: '100%' },
-  addBtn:        { flex: 1, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.14)', borderRadius: 12, borderStyle: 'dashed' },
+  addBtn:        { flex: 1, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: '#C7CBD4', borderRadius: 12, borderStyle: 'dashed' },
   removeBtn:     { position: 'absolute', top: 4, right: 4, shadowColor: '#000', shadowOpacity: 0.4, shadowRadius: 4, elevation: 4 },
   mainBadge:     { position: 'absolute', bottom: 6, left: 6, backgroundColor: '#FF4D6D', borderRadius: 99, paddingHorizontal: 8, paddingVertical: 3 },
   mainBadgeText: { color: '#fff', fontSize: 10, fontWeight: '700' },

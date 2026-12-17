@@ -10,10 +10,8 @@ import { LinearGradient } from 'expo-linear-gradient'
 import { BlurView } from 'expo-blur'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { api } from '../../src/api'
+import { CARD_GRADIENT } from '../../src/colors'
 import { F } from '../../src/fonts'
-
-const TONES = ['#FF7A59', '#FF4D6D', '#E8395A', '#C22A48', '#FF9C7A', '#D6425B']
-function cardTone(i) { return TONES[i % TONES.length] }
 
 function LikedMeCard({ item, index, cardWidth, canSeeLikes, onLike, onPass }) {
   const router = useRouter()
@@ -26,7 +24,7 @@ function LikedMeCard({ item, index, cardWidth, canSeeLikes, onLike, onPass }) {
   }
   return (
     <TouchableOpacity style={[s.card, { width: cardWidth }]} activeOpacity={0.9} onPress={handleTap}>
-      <View style={[s.cardBg, { backgroundColor: cardTone(index) }]}>
+      <LinearGradient colors={CARD_GRADIENT} style={s.cardBg}>
         {canSeeLikes ? (
           <Text style={s.avatarInitial}>{(item.name || '?')[0]}</Text>
         ) : (
@@ -37,7 +35,7 @@ function LikedMeCard({ item, index, cardWidth, canSeeLikes, onLike, onPass }) {
             <View style={s.lockedFill}><Ionicons name="lock-closed" size={26} color="rgba(255,255,255,0.7)" /></View>
           </>
         )}
-      </View>
+      </LinearGradient>
 
       {item.their_action === 'super_like' && (
         <View style={s.superBadge}><Ionicons name="star" size={13} color="#0D1B2A" /></View>
@@ -72,9 +70,9 @@ function ILikedCard({ item, index, cardWidth }) {
   const router = useRouter()
   return (
     <TouchableOpacity style={[s.card, { width: cardWidth }]} activeOpacity={0.9} onPress={() => router.push(`/users/${item.user_id}`)}>
-      <View style={[s.cardBg, { backgroundColor: cardTone(index + 3) }]}>
+      <LinearGradient colors={CARD_GRADIENT} style={s.cardBg}>
         <Text style={s.avatarInitial}>{(item.name || '?')[0]}</Text>
-      </View>
+      </LinearGradient>
       {!!item.matched && (
         <View style={s.matchedBadge}><Ionicons name="heart" size={12} color="#fff" /></View>
       )}
@@ -242,11 +240,11 @@ const s = StyleSheet.create({
   toast:     { position: 'absolute', top: 80, alignSelf: 'center', backgroundColor: 'rgba(0,0,0,0.78)', paddingHorizontal: 20, paddingVertical: 10, borderRadius: 20, zIndex: 999 },
   toastText: { color: '#fff', fontWeight: '600', fontSize: 14 },
 
-  tabBar:        { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.08)', backgroundColor: 'rgba(255,255,255,0.03)' },
-  tabBtn:        { flex: 1, paddingVertical: 13, alignItems: 'center' },
-  tabBtnActive:  { borderBottomWidth: 2.5, borderBottomColor: '#FF7A9E' },
+  tabBar:        { flexDirection: 'row', gap: 10, paddingHorizontal: 16, paddingTop: 16, paddingBottom: 4 },
+  tabBtn:        { flex: 1, paddingVertical: 13, alignItems: 'center', borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.05)' },
+  tabBtnActive:  { backgroundColor: 'rgba(255,255,255,0.14)' },
   tabBtnText:    { fontSize: 14, fontWeight: '600', fontFamily: F.semibold, color: 'rgba(255,255,255,0.5)' },
-  tabBtnTextActive: { color: '#FF7A9E' },
+  tabBtnTextActive: { color: '#fff' },
 
   headerSection: { paddingHorizontal: 16, paddingTop: 16, paddingBottom: 4 },
 

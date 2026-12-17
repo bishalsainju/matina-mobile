@@ -7,7 +7,6 @@ import { LinearGradient } from 'expo-linear-gradient'
 import { useRouter } from 'expo-router'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { api } from '../../src/api'
-import { colors, CARD_GRADIENT } from '../../src/colors'
 import { F } from '../../src/fonts'
 import SocialButtons from '../../src/SocialButtons'
 
@@ -54,7 +53,7 @@ export default function Login() {
 
         {/* Gradient hero */}
         <LinearGradient
-          colors={CARD_GRADIENT}
+          colors={['#FF7A59', '#FF4D6D', '#C22A48']}
           start={{ x: 0.1, y: 0 }}
           end={{ x: 0.9, y: 1 }}
           style={s.hero}
@@ -76,7 +75,7 @@ export default function Login() {
             autoCapitalize="none"
             keyboardType="email-address"
             placeholder="you@example.com"
-            placeholderTextColor={colors.fg3}
+            placeholderTextColor="rgba(255,255,255,0.4)"
           />
 
           <Text style={s.label}>Password</Text>
@@ -86,15 +85,13 @@ export default function Login() {
             onChangeText={setPassword}
             secureTextEntry
             placeholder="••••••••"
-            placeholderTextColor={colors.fg3}
+            placeholderTextColor="rgba(255,255,255,0.4)"
           />
 
-          <TouchableOpacity
-            style={[s.btn, loading && { opacity: 0.6 }]}
-            onPress={submit}
-            disabled={loading}
-          >
-            <Text style={s.btnText}>{loading ? 'Signing in…' : 'Sign in'}</Text>
+          <TouchableOpacity onPress={submit} disabled={loading} activeOpacity={0.85} style={{ opacity: loading ? 0.6 : 1 }}>
+            <LinearGradient colors={['#FF7A59', '#FF4D6D', '#C22A48']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.btn}>
+              <Text style={s.btnText}>{loading ? 'Signing in…' : 'Sign in'}</Text>
+            </LinearGradient>
           </TouchableOpacity>
 
           <SocialButtons onAuth={handleSocialAuth} loading={loading} />
@@ -112,7 +109,7 @@ export default function Login() {
 }
 
 const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.card },
+  root: { flex: 1, backgroundColor: '#0D1B2A' },
 
   hero: {
     paddingTop: 72, paddingBottom: 52,
@@ -122,21 +119,21 @@ const s = StyleSheet.create({
   logoText: { fontSize: 36, fontWeight: '800', fontFamily: F.extrabold, color: '#fff', letterSpacing: 0.5 },
   tagline:  { fontSize: 13, fontFamily: F.regular, color: 'rgba(255,255,255,0.85)', letterSpacing: 0.8 },
 
-  sheet:      { flex: 1, backgroundColor: colors.card, borderTopLeftRadius: 28, borderTopRightRadius: 28, marginTop: -24, padding: 28, paddingTop: 32 },
-  sheetTitle: { fontSize: 24, fontWeight: '700', fontFamily: F.bold, color: colors.fg1, marginBottom: 24 },
+  sheet:      { flex: 1, backgroundColor: '#0D1B2A', borderTopLeftRadius: 28, borderTopRightRadius: 28, marginTop: -24, padding: 28, paddingTop: 32 },
+  sheetTitle: { fontSize: 24, fontWeight: '700', fontFamily: F.bold, color: '#fff', marginBottom: 24 },
 
-  label: { fontSize: 13, fontWeight: '600', fontFamily: F.semibold, color: colors.fg2, marginBottom: 6 },
+  label: { fontSize: 13, fontWeight: '600', fontFamily: F.semibold, color: 'rgba(255,255,255,0.75)', marginBottom: 6 },
   input: {
-    borderWidth: 1.5, borderColor: colors.border, borderRadius: 12,
+    borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)', borderRadius: 12,
     paddingHorizontal: 14, paddingVertical: 13, fontSize: 15,
-    fontFamily: F.regular, color: colors.fg1,
-    backgroundColor: colors.sunken, marginBottom: 16,
+    fontFamily: F.regular, color: '#fff',
+    backgroundColor: 'rgba(255,255,255,0.04)', marginBottom: 16,
   },
 
-  btn:     { backgroundColor: colors.primary, borderRadius: 14, paddingVertical: 16, alignItems: 'center', marginTop: 4, shadowColor: colors.primary, shadowOpacity: 0.35, shadowRadius: 10, elevation: 4 },
+  btn:     { borderRadius: 14, paddingVertical: 16, alignItems: 'center', marginTop: 4, shadowColor: '#FF4D6D', shadowOpacity: 0.35, shadowRadius: 10, elevation: 4 },
   btnText: { color: '#fff', fontWeight: '700', fontFamily: F.bold, fontSize: 16 },
 
   link:     { marginTop: 22, alignItems: 'center' },
-  linkText: { color: colors.fg3, fontSize: 14, fontFamily: F.regular },
-  linkBold: { color: colors.primary, fontWeight: '700', fontFamily: F.bold },
+  linkText: { color: 'rgba(255,255,255,0.5)', fontSize: 14, fontFamily: F.regular },
+  linkBold: { color: '#FF7A9E', fontWeight: '700', fontFamily: F.bold },
 })
