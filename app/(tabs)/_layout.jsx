@@ -31,7 +31,7 @@ function TabButton({ routeName, label, renderIcon, onPress }) {
           justifyContent: 'center',
           gap: 3,
           borderRadius: 18,
-          backgroundColor: focused ? 'rgba(139,13,34,0.88)' : 'transparent',
+          backgroundColor: focused ? 'rgba(74,10,24,0.85)' : 'transparent',
         }}
       >
         {renderIcon(color)}
