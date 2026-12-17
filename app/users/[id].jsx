@@ -8,6 +8,7 @@ import { useRouter, useLocalSearchParams } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
 import LikeIcon from '../../components/LikeIcon'
 import GradientText from '../../components/GradientText'
+import { GhostBtn, HeartBtn } from '../../components/SwipeButtons'
 import { LinearGradient } from 'expo-linear-gradient'
 import { BlurView } from 'expo-blur'
 import { api } from '../../src/api'
@@ -170,18 +171,8 @@ export default function UserProfile() {
           </TouchableOpacity>
         ) : showLikePass ? (
           <View style={s.actionRow}>
-            <TouchableOpacity onPress={handlePass} activeOpacity={0.8}>
-              <BlurView intensity={40} tint="dark" style={s.passBtn}>
-                <Ionicons name="close" size={20} color="#fff" />
-                <Text style={s.passBtnText}>Pass</Text>
-              </BlurView>
-            </TouchableOpacity>
-            <TouchableOpacity onPress={handleLike} activeOpacity={0.85} style={{ flex: 1 }}>
-              <LinearGradient colors={CARD_GRADIENT} style={s.likeBtn}>
-                <LikeIcon size={18} color="#fff" />
-                <Text style={s.likeBtnText}>Like</Text>
-              </LinearGradient>
-            </TouchableOpacity>
+            <GhostBtn icon="close" color="#fff" size onPress={handlePass} />
+            <HeartBtn onPress={handleLike} />
           </View>
         ) : !isFromLikedMe ? (
           <TouchableOpacity onPress={goToChat} activeOpacity={0.85}>
@@ -217,30 +208,6 @@ export default function UserProfile() {
           </Section>
         )}
 
-        {!isFromLikedMe && (
-          <TouchableOpacity onPress={goToChat} activeOpacity={0.85}>
-            <LinearGradient colors={CARD_GRADIENT} style={[s.msgBtn, { marginTop: 0 }]}>
-              <Ionicons name="chatbubble-outline" size={18} color="#fff" style={{ marginRight: 8 }} />
-              <Text style={s.msgBtnText}>Message {profile.name.split(' ')[0]}</Text>
-            </LinearGradient>
-          </TouchableOpacity>
-        )}
-        {showLikePass && (
-          <View style={[s.actionRow, { marginTop: 0 }]}>
-            <TouchableOpacity onPress={handlePass} activeOpacity={0.8}>
-              <BlurView intensity={40} tint="dark" style={s.passBtn}>
-                <Ionicons name="close" size={20} color="#fff" />
-                <Text style={s.passBtnText}>Pass</Text>
-              </BlurView>
-            </TouchableOpacity>
-            <TouchableOpacity onPress={handleLike} activeOpacity={0.85} style={{ flex: 1 }}>
-              <LinearGradient colors={CARD_GRADIENT} style={s.likeBtn}>
-                <LikeIcon size={18} color="#fff" />
-                <Text style={s.likeBtnText}>Like</Text>
-              </LinearGradient>
-            </TouchableOpacity>
-          </View>
-        )}
       </ScrollView>
     </View>
   )
@@ -274,11 +241,7 @@ const s = StyleSheet.create({
 
   msgBtn:      { marginHorizontal: 20, marginBottom: 16, borderRadius: 14, paddingVertical: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', shadowColor: '#FF4D6D', shadowOpacity: 0.35, shadowRadius: 12, elevation: 5 },
   msgBtnText:  { fontSize: 16, fontWeight: '700', fontFamily: F.bold, color: '#fff' },
-  actionRow:   { flexDirection: 'row', gap: 12, marginHorizontal: 20, marginBottom: 16 },
-  passBtn:     { flex: 1, paddingVertical: 14, borderRadius: 14, alignItems: 'center', flexDirection: 'row', justifyContent: 'center', gap: 6, overflow: 'hidden' },
-  passBtnText: { color: '#fff', fontWeight: '700', fontFamily: F.bold, fontSize: 15 },
-  likeBtn:     { paddingVertical: 14, borderRadius: 14, alignItems: 'center', flexDirection: 'row', justifyContent: 'center', gap: 6, shadowColor: '#FF4D6D', shadowOpacity: 0.35, shadowRadius: 10, elevation: 4 },
-  likeBtnText: { color: '#fff', fontWeight: '700', fontFamily: F.bold, fontSize: 15 },
+  actionRow:   { flexDirection: 'row', gap: 20, justifyContent: 'center', alignItems: 'center', marginHorizontal: 20, marginBottom: 16 },
 
   section:      { marginHorizontal: 20, marginBottom: 14, backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: 16, padding: 16, borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' },
   sectionTitle: { fontSize: 11, fontWeight: '700', fontFamily: F.bold, color: '#E31C5F', marginBottom: 12, textTransform: 'uppercase', letterSpacing: 0.8 },
