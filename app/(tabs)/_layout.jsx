@@ -21,7 +21,7 @@ function PillTabButton({ children, onPress, accessibilityState }) {
           paddingVertical: 7,
           paddingHorizontal: 14,
           borderRadius: 16,
-          backgroundColor: focused ? 'rgba(255,77,109,0.18)' : 'transparent',
+          backgroundColor: focused ? 'rgba(227,28,95,0.45)' : 'transparent',
           minWidth: 64,
         }}
       >

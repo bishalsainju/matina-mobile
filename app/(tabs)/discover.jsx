@@ -312,6 +312,20 @@ export default function Discover() {
                 </View>
               </>
             )}
+
+            {/* Swipe stamps — nested here (not as card siblings) so they travel
+                with the card's pan transform instead of staying fixed in place. */}
+            <Animated.View style={[s.stampTopLeft, { opacity: likeOpacity }]} pointerEvents="none">
+              <LikeStamp size={90} color="#fff" />
+            </Animated.View>
+            <Animated.View style={[s.stampTopRight, { opacity: passOpacity }]} pointerEvents="none">
+              <Text style={s.passStampText}>×</Text>
+            </Animated.View>
+            {canSuperLike && (
+              <Animated.View style={[s.stampTopCenter, { opacity: superLikeOpacity }]} pointerEvents="none">
+                <DiamondStamp size={90} />
+              </Animated.View>
+            )}
           </Animated.View>
 
           {/* Top scrim so header/status text stays legible */}
@@ -341,19 +355,6 @@ export default function Discover() {
           </SafeAreaView>
 
           {!!profile.is_verified && <View style={s.verifiedBadge}><Text style={s.verifiedTick}>✓</Text></View>}
-
-          {/* Swipe stamps */}
-          <Animated.View style={[s.stampCenter, { opacity: likeOpacity }]} pointerEvents="none">
-            <LikeStamp size={150} />
-          </Animated.View>
-          <Animated.View style={[s.stampCenter, { opacity: passOpacity }]} pointerEvents="none">
-            <Text style={s.passStampText}>×</Text>
-          </Animated.View>
-          {canSuperLike && (
-            <Animated.View style={[s.stampCenter, { opacity: superLikeOpacity }]} pointerEvents="none">
-              <DiamondStamp size={150} />
-            </Animated.View>
-          )}
 
           {/* Bottom overlay */}
           <View style={s.infoOverlay} pointerEvents="box-none">
@@ -622,8 +623,10 @@ const s = StyleSheet.create({
   verifiedBadge: { position: 'absolute', top: 80, right: 18, width: 24, height: 24, borderRadius: 12, backgroundColor: 'rgba(47,174,108,0.9)', alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: '#fff' },
   verifiedTick:  { color: '#fff', fontWeight: '800', fontSize: 10 },
 
-  stampCenter:   { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, alignItems: 'center', justifyContent: 'center' },
-  passStampText: { color: '#FFFFFF', fontWeight: '400', fontSize: 200, includeFontPadding: false, transform: [{ scaleY: 1.25 }], textShadowColor: 'rgba(0,0,0,0.6)', textShadowRadius: 16, textShadowOffset: { width: 0, height: 6 } },
+  stampTopLeft:   { position: 'absolute', top: 100, left: 20 },
+  stampTopRight:  { position: 'absolute', top: 100, right: 20 },
+  stampTopCenter: { position: 'absolute', top: 100, left: 0, right: 0, alignItems: 'center' },
+  passStampText: { color: '#FFFFFF', fontWeight: '400', fontSize: 90, includeFontPadding: false, transform: [{ scaleY: 1.25 }], textShadowColor: 'rgba(0,0,0,0.6)', textShadowRadius: 16, textShadowOffset: { width: 0, height: 6 } },
 
   infoOverlay: { position: 'absolute', bottom: 0, left: 0, right: 0, paddingHorizontal: 22, paddingTop: 110, paddingBottom: 30 },
   nameRow:     { flexDirection: 'row', alignItems: 'center' },

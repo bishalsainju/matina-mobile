@@ -15,7 +15,7 @@ import LikeIcon from '../../components/LikeIcon'
 import { GhostBtn, HeartBtn } from '../../components/SwipeButtons'
 import { F } from '../../src/fonts'
 
-function LikedMeCard({ item, index, cardWidth, canSeeLikes, onLike, onPass }) {
+function LikedMeCard({ item, index, cardWidth, cardHeight, canSeeLikes, onLike, onPass }) {
   const router = useRouter()
   function handleTap() {
     if (!canSeeLikes) {
@@ -25,8 +25,13 @@ function LikedMeCard({ item, index, cardWidth, canSeeLikes, onLike, onPass }) {
     router.push(`/users/${item.user_id}?fromLikedMe=true`)
   }
   return (
-    <TouchableOpacity style={[s.card, { width: cardWidth }]} activeOpacity={0.9} onPress={handleTap}>
-      <LinearGradient colors={CARD_GRADIENT} style={s.cardBg}>
+    <TouchableOpacity style={[s.card, { width: cardWidth, height: cardHeight }]} activeOpacity={0.9} onPress={handleTap}>
+      <LinearGradient
+        colors={CARD_GRADIENT}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={{ position: 'absolute', top: 0, left: 0, width: cardWidth, height: cardHeight, alignItems: 'center', justifyContent: 'center' }}
+      >
         {canSeeLikes ? (
           <Text style={s.avatarInitial}>{(item.name || '?')[0]}</Text>
         ) : (
@@ -69,11 +74,16 @@ function LikedMeCard({ item, index, cardWidth, canSeeLikes, onLike, onPass }) {
   )
 }
 
-function ILikedCard({ item, index, cardWidth }) {
+function ILikedCard({ item, index, cardWidth, cardHeight }) {
   const router = useRouter()
   return (
-    <TouchableOpacity style={[s.card, { width: cardWidth }]} activeOpacity={0.9} onPress={() => router.push(`/users/${item.user_id}`)}>
-      <LinearGradient colors={CARD_GRADIENT} style={s.cardBg}>
+    <TouchableOpacity style={[s.card, { width: cardWidth, height: cardHeight }]} activeOpacity={0.9} onPress={() => router.push(`/users/${item.user_id}`)}>
+      <LinearGradient
+        colors={CARD_GRADIENT}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={{ position: 'absolute', top: 0, left: 0, width: cardWidth, height: cardHeight, alignItems: 'center', justifyContent: 'center' }}
+      >
         <Text style={s.avatarInitial}>{(item.name || '?')[0]}</Text>
       </LinearGradient>
       {!!item.matched && (
@@ -105,7 +115,8 @@ export default function LikedMe() {
   const canSeeLikes = ['platinum', 'diamond'].includes(tier)
   const GAP = 12
   const PADDING = 16
-  const cardWidth = (width - PADDING * 2 - GAP) / 2
+  const cardWidth  = (width - PADDING * 2 - GAP) / 2
+  const cardHeight = cardWidth / 0.72
 
   const load = useCallback(() => {
     setLoading(true)
@@ -198,7 +209,7 @@ export default function LikedMe() {
             </View>
           }
           renderItem={({ item, index }) => (
-            <LikedMeCard item={item} index={index} cardWidth={cardWidth} canSeeLikes={canSeeLikes} onLike={handleLike} onPass={handlePass} />
+            <LikedMeCard item={item} index={index} cardWidth={cardWidth} cardHeight={cardHeight} canSeeLikes={canSeeLikes} onLike={handleLike} onPass={handlePass} />
           )}
         />
       </SafeAreaView>
@@ -230,7 +241,7 @@ export default function LikedMe() {
         columnWrapperStyle={{ gap: GAP }}
         ItemSeparatorComponent={() => <View style={{ height: GAP }} />}
         ListHeaderComponent={<View style={s.headerSection} />}
-        renderItem={({ item, index }) => <ILikedCard item={item} index={index} cardWidth={cardWidth} />}
+        renderItem={({ item, index }) => <ILikedCard item={item} index={index} cardWidth={cardWidth} cardHeight={cardHeight} />}
       />
     </SafeAreaView>
   )
@@ -260,8 +271,7 @@ const s = StyleSheet.create({
 
   listContent: { paddingHorizontal: 16, paddingBottom: 100 },
 
-  card:          { overflow: 'hidden', aspectRatio: 0.72 },
-  cardBg:        { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center' },
+  card:          { overflow: 'hidden', position: 'relative' },
   lockedFill:    { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.25)' },
   avatarInitial: { fontSize: 44, fontWeight: '800', fontFamily: F.extrabold, color: '#fff' },
   superBadge:    { position: 'absolute', top: 10, right: 10, width: 26, height: 26, backgroundColor: '#FFD166', alignItems: 'center', justifyContent: 'center', zIndex: 2 },

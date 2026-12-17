@@ -35,7 +35,7 @@ function PhotoSlider({ profile, onBack }) {
   return (
     <View style={sl.container}>
       <TouchableOpacity activeOpacity={1} onPress={handleTap} style={sl.tapArea}>
-        <LinearGradient colors={CARD_GRADIENT} style={sl.slide}>
+        <LinearGradient colors={CARD_GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={sl.slide}>
           <View style={sl.initialWrap}><Text style={sl.initial}>{(profile.name || '?')[0]}</Text></View>
         </LinearGradient>
       </TouchableOpacity>

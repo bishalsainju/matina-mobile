@@ -88,7 +88,7 @@ export default function Matches() {
                       activeOpacity={0.85}
                       onPress={() => router.push(`/users/${m.user_id}`)}
                     >
-                      <LinearGradient colors={CARD_GRADIENT} style={StyleSheet.absoluteFill} />
+                      <LinearGradient colors={CARD_GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
                       <Text style={s.newAvatarInitial}>{(m.name || '?')[0]}</Text>
                       <View style={s.newCardOverlay}>
                         <Text style={s.newName} numberOfLines={1}>{m.name.split(' ')[0]}</Text>
@@ -113,7 +113,7 @@ export default function Matches() {
               activeOpacity={0.7}
               onPress={() => router.push(`/chat?id=${item.user_id}&name=${encodeURIComponent(item.name)}&seed=${item.avatar_seed}`)}
             >
-              <LinearGradient colors={CARD_GRADIENT} style={s.avatar}>
+              <LinearGradient colors={CARD_GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.avatar}>
                 <Text style={s.avatarInitial}>{(item.name || '?')[0]}</Text>
               </LinearGradient>
               <View style={s.rowInfo}>

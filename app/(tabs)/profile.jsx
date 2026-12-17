@@ -123,7 +123,7 @@ export default function Profile() {
             {firstPhoto ? (
               <Image source={{ uri: firstPhoto }} style={s.avatarPhoto} />
             ) : (
-              <LinearGradient colors={CARD_GRADIENT} style={s.avatar}>
+              <LinearGradient colors={CARD_GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.avatar}>
                 <Text style={s.avatarInitial}>{(profile.name || '?')[0]}</Text>
               </LinearGradient>
             )}

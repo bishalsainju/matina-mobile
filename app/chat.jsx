@@ -84,7 +84,7 @@ export default function Chat() {
           onPress={() => router.push(`/users/${id}`)}
           activeOpacity={0.7}
         >
-          <LinearGradient colors={CARD_GRADIENT} style={s.headerAvatar}>
+          <LinearGradient colors={CARD_GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.headerAvatar}>
             <Text style={s.headerAvatarInitial}>{(name || '?')[0]}</Text>
           </LinearGradient>
           <View style={{ flexShrink: 1 }}>
@@ -117,14 +117,14 @@ export default function Chat() {
               <View style={[s.msgRow, mine ? s.msgRowMine : s.msgRowTheirs]}>
                 {!mine && (
                   isFirst
-                    ? <LinearGradient colors={CARD_GRADIENT} style={s.msgAvatar}>
+                    ? <LinearGradient colors={CARD_GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.msgAvatar}>
                         <Text style={s.msgAvatarInitial}>{(name || '?')[0]}</Text>
                       </LinearGradient>
                     : <View style={s.msgAvatarSpacer} />
                 )}
                 <View style={{ maxWidth: '72%' }}>
                   {mine ? (
-                    <LinearGradient colors={CARD_GRADIENT} style={[s.bubble, s.bubbleMine]}>
+                    <LinearGradient colors={CARD_GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[s.bubble, s.bubbleMine]}>
                       <Text style={[s.bubbleText, s.bubbleTextMine]}>{item.content}</Text>
                     </LinearGradient>
                   ) : (
@@ -153,7 +153,7 @@ export default function Chat() {
             multiline
           />
           <TouchableOpacity onPress={send} disabled={!text.trim()} style={{ opacity: text.trim() ? 1 : 0.38 }}>
-            <LinearGradient colors={CARD_GRADIENT} style={s.sendBtn}>
+            <LinearGradient colors={CARD_GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.sendBtn}>
               <Ionicons name="send" size={18} color="#fff" />
             </LinearGradient>
           </TouchableOpacity>
