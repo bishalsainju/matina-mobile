@@ -1,9 +1,24 @@
+import { useEffect, useState } from 'react'
 import { View } from 'react-native'
+import { Redirect } from 'expo-router'
+import AsyncStorage from '@react-native-async-storage/async-storage'
 import { colors } from '../src/colors'
 
-// Root layout's auth-check effect owns navigation from here (to login or to
-// discover, depending on whether a token is stored) — this screen only needs
-// to render a blank frame while that check runs, not force a destination.
+// Owns the initial auth-based redirect directly (rather than relying on a
+// side-effect in the root layout) so there's no race to win and no path that
+// can get stuck rendering nothing.
 export default function Index() {
-  return <View style={{ flex: 1, backgroundColor: colors.bg }} />
+  const [checked, setChecked] = useState(false)
+  const [hasToken, setHasToken] = useState(false)
+
+  useEffect(() => {
+    AsyncStorage.getItem('nh_token')
+      .then(t => setHasToken(!!t))
+      .catch(() => setHasToken(false))
+      .finally(() => setChecked(true))
+  }, [])
+
+  if (!checked) return <View style={{ flex: 1, backgroundColor: colors.bg }} />
+
+  return <Redirect href={hasToken ? '/(tabs)/discover' : '/(auth)/login'} />
 }

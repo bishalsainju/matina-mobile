@@ -39,17 +39,24 @@ export default function Profile() {
   const router = useRouter()
   const [profile,      setProfile]      = useState(null)
   const [loading,      setLoading]      = useState(true)
+  const [loadError,    setLoadError]    = useState(false)
   const [tier,         setTierState]    = useState('free')
   const [profilePhoto, setProfilePhoto] = useState(null)
 
   useEffect(() => {
-    api.me()
-      .then(setProfile)
-      .catch(() => Alert.alert('Could not load profile'))
-      .finally(() => setLoading(false))
+    loadProfile()
     AsyncStorage.getItem('nh_tier').then(v => setTierState(v || 'free'))
     AsyncStorage.getItem('nh_profile_photo').then(uri => { if (uri) setProfilePhoto(uri) })
   }, [])
+
+  function loadProfile() {
+    setLoading(true)
+    setLoadError(false)
+    api.me()
+      .then(setProfile)
+      .catch(() => { setLoadError(true); Alert.alert('Could not load profile') })
+      .finally(() => setLoading(false))
+  }
 
   async function setTier(t) {
     setTierState(t)
@@ -85,7 +92,21 @@ export default function Profile() {
       <ActivityIndicator size="large" color="#fff" />
     </SafeAreaView>
   )
-  if (!profile) return null
+  if (!profile) return (
+    <SafeAreaView style={s.center}>
+      <Ionicons name="alert-circle-outline" size={40} color="rgba(255,255,255,0.4)" />
+      <Text style={{ fontSize: 15, fontFamily: F.regular, color: 'rgba(255,255,255,0.6)', marginTop: 12, marginBottom: 20 }}>
+        {loadError ? 'Could not load your profile' : 'No profile found'}
+      </Text>
+      <TouchableOpacity onPress={loadProfile} style={[s.editBtn, { marginHorizontal: 0, marginBottom: 12, backgroundColor: '#FF4D6D' }]}>
+        <Text style={s.editBtnText}>Retry</Text>
+      </TouchableOpacity>
+      <TouchableOpacity style={s.logoutRow} onPress={logout}>
+        <Ionicons name="log-out-outline" size={18} color="rgba(255,255,255,0.5)" style={{ marginRight: 8 }} />
+        <Text style={s.logoutText}>Sign out</Text>
+      </TouchableOpacity>
+    </SafeAreaView>
+  )
 
   const intents     = Array.isArray(profile.intent) ? profile.intent : []
   const locationStr = [profile.city, profile.state, profile.country].filter(Boolean).join(', ')
