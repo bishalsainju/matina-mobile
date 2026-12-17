@@ -13,8 +13,6 @@ import {
 import { colors } from '../src/colors'
 
 export default function RootLayout() {
-  const [ready, setReady] = useState(false)
-  const [token, setToken] = useState(null)
   const router   = useRouter()
   const segments = useSegments()
 
@@ -26,22 +24,20 @@ export default function RootLayout() {
     Poppins_800ExtraBold,
   })
 
+  // Re-reads the token fresh on every navigation (not just once on mount) so
+  // this guard reflects reality — e.g. after sign-out clears it elsewhere —
+  // instead of acting on a stale in-memory value and bouncing back and forth.
   useEffect(() => {
-    AsyncStorage.getItem('nh_token').then(t => {
-      setToken(t)
-      setReady(true)
+    if (!fontsLoaded) return
+    AsyncStorage.getItem('nh_token').then(token => {
+      const inAuth = segments[0] === '(auth)'
+      if (!token && !inAuth) {
+        router.replace('/(auth)/login')
+      } else if (token && inAuth) {
+        router.replace('/(tabs)/discover')
+      }
     })
-  }, [])
-
-  useEffect(() => {
-    if (!ready || !fontsLoaded) return
-    const inAuth = segments[0] === '(auth)'
-    if (!token && !inAuth) {
-      router.replace('/(auth)/login')
-    } else if (token && inAuth) {
-      router.replace('/(tabs)/discover')
-    }
-  }, [ready, token, segments, fontsLoaded])
+  }, [segments, fontsLoaded])
 
   if (!fontsLoaded) return <View style={{ flex: 1, backgroundColor: colors.bg }} />
 
