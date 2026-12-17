@@ -25,11 +25,11 @@ function TabButton({ routeName, label, renderIcon, onPress }) {
     >
       <View
         style={{
+          width: 78,
+          height: 52,
           alignItems: 'center',
           justifyContent: 'center',
           gap: 3,
-          paddingVertical: 7,
-          paddingHorizontal: 10,
           borderRadius: 18,
           backgroundColor: focused ? 'rgba(139,13,34,0.88)' : 'transparent',
         }}
