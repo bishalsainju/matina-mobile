@@ -9,7 +9,6 @@ import { LinearGradient } from 'expo-linear-gradient'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useFocusEffect } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
-import LikeStamp from '../../components/LikeStamp'
 import DiamondStamp from '../../components/DiamondStamp'
 import LikeIcon from '../../components/LikeIcon'
 import { GhostBtn, HeartBtn } from '../../components/SwipeButtons'
@@ -316,7 +315,7 @@ export default function Discover() {
             {/* Swipe stamps — nested here (not as card siblings) so they travel
                 with the card's pan transform instead of staying fixed in place. */}
             <Animated.View style={[s.stampTopLeft, { opacity: likeOpacity }]} pointerEvents="none">
-              <LikeStamp size={90} color="#fff" />
+              <LikeIcon size={90} color="#fff" style={{ shadowColor: '#000', shadowOpacity: 0.35, shadowRadius: 12, shadowOffset: { width: 0, height: 6 } }} />
             </Animated.View>
             <Animated.View style={[s.stampTopRight, { opacity: passOpacity }]} pointerEvents="none">
               <Text style={s.passStampText}>×</Text>
