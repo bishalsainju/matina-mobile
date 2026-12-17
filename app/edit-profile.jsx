@@ -79,7 +79,7 @@ function ChipWrap({ options, values = [], onChange, single = false, scroll = fal
     return (
       <TouchableOpacity key={val} onPress={() => toggle(val)} style={[s.chip, active && s.chipActive]}>
         {active && (
-          <LinearGradient colors={CARD_GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={StyleSheet.absoluteFill} />
+          <LinearGradient colors={['#FF4D6D', '#C22A48']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={StyleSheet.absoluteFill} />
         )}
         {active
           ? <Ionicons name="checkmark" size={13} color="#fff" style={{ marginRight: 4 }} />
