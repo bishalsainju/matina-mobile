@@ -4,22 +4,23 @@ import {
   TouchableOpacity, KeyboardAvoidingView, Platform, ActivityIndicator,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { LinearGradient } from 'expo-linear-gradient'
 import { useRouter, useLocalSearchParams } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
+import { LinearGradient } from 'expo-linear-gradient'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { api } from '../src/api'
-import { colors, CARD_GRADIENT } from '../src/colors'
 import { F } from '../src/fonts'
+
+function avatarTone(seed) {
+  const TONES = ['#FF7A59', '#FF4D6D', '#E8395A', '#C22A48']
+  return TONES[(parseInt(seed) || 0) % TONES.length]
+}
 
 function formatTime(ts) {
   if (!ts) return ''
   let date
-  if (typeof ts === 'number') {
-    date = new Date(ts > 1e10 ? ts : ts * 1000)
-  } else {
-    date = new Date(ts)
-  }
+  if (typeof ts === 'number') date = new Date(ts > 1e10 ? ts : ts * 1000)
+  else date = new Date(ts)
   if (isNaN(date.getTime())) return ''
   const now = new Date()
   const yesterday = new Date(now)
@@ -30,7 +31,6 @@ function formatTime(ts) {
   return `${date.toLocaleDateString([], { month: 'short', day: 'numeric' })} · ${time}`
 }
 
-
 export default function Chat() {
   const { id, name, seed } = useLocalSearchParams()
   const router = useRouter()
@@ -39,6 +39,8 @@ export default function Chat() {
   const [loading, setLoading]   = useState(true)
   const [myId, setMyId]         = useState(null)
   const listRef = useRef(null)
+
+  const bgColor = avatarTone(seed)
 
   useEffect(() => {
     api.me().then(p => setMyId(p.user_id)).catch(() => {})
@@ -73,27 +75,26 @@ export default function Chat() {
 
   if (loading) return (
     <SafeAreaView style={s.center}>
-      <ActivityIndicator size="large" color={colors.primary} />
+      <ActivityIndicator size="large" color="#fff" />
     </SafeAreaView>
   )
 
   return (
     <SafeAreaView style={s.root}>
-      {/* Header */}
       <View style={s.header}>
         <TouchableOpacity onPress={() => router.back()} style={s.backBtn} hitSlop={8}>
-          <Ionicons name="chevron-back" size={24} color={colors.primary} />
+          <Ionicons name="chevron-back" size={24} color="#FF7A9E" />
         </TouchableOpacity>
         <TouchableOpacity
           style={s.headerCenter}
           onPress={() => router.push(`/users/${id}`)}
           activeOpacity={0.7}
         >
-          <LinearGradient colors={CARD_GRADIENT} style={s.headerAvatar}>
+          <View style={[s.headerAvatar, { backgroundColor: bgColor }]}>
             <Text style={s.headerAvatarInitial}>{(name || '?')[0]}</Text>
-          </LinearGradient>
-          <View>
-            <Text style={s.headerName}>{name}</Text>
+          </View>
+          <View style={{ flexShrink: 1 }}>
+            <Text style={s.headerName} numberOfLines={1}>{name}</Text>
             <Text style={s.headerSub}>View profile</Text>
           </View>
         </TouchableOpacity>
@@ -122,14 +123,14 @@ export default function Chat() {
               <View style={[s.msgRow, mine ? s.msgRowMine : s.msgRowTheirs]}>
                 {!mine && (
                   isFirst
-                    ? <LinearGradient colors={CARD_GRADIENT} style={s.msgAvatar}>
+                    ? <View style={[s.msgAvatar, { backgroundColor: bgColor }]}>
                         <Text style={s.msgAvatarInitial}>{(name || '?')[0]}</Text>
-                      </LinearGradient>
+                      </View>
                     : <View style={s.msgAvatarSpacer} />
                 )}
                 <View style={{ maxWidth: '72%' }}>
                   {mine ? (
-                    <LinearGradient colors={CARD_GRADIENT} style={[s.bubble, s.bubbleMine]}>
+                    <LinearGradient colors={['#FF7A59', '#FF4D6D']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[s.bubble, s.bubbleMine]}>
                       <Text style={[s.bubbleText, s.bubbleTextMine]}>{item.content}</Text>
                     </LinearGradient>
                   ) : (
@@ -154,15 +155,13 @@ export default function Chat() {
             value={text}
             onChangeText={setText}
             placeholder="Type a message…"
-            placeholderTextColor={colors.fg3}
+            placeholderTextColor="rgba(255,255,255,0.4)"
             multiline
           />
-          <TouchableOpacity
-            style={[s.sendBtn, !text.trim() && s.sendBtnDisabled]}
-            onPress={send}
-            disabled={!text.trim()}
-          >
-            <Ionicons name="send" size={18} color="#fff" />
+          <TouchableOpacity onPress={send} disabled={!text.trim()} style={{ opacity: text.trim() ? 1 : 0.38 }}>
+            <LinearGradient colors={['#FF7A59', '#FF4D6D']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.sendBtn}>
+              <Ionicons name="send" size={18} color="#fff" />
+            </LinearGradient>
           </TouchableOpacity>
         </View>
       </KeyboardAvoidingView>
@@ -171,42 +170,41 @@ export default function Chat() {
 }
 
 const s = StyleSheet.create({
-  root:   { flex: 1, backgroundColor: colors.bg },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg },
+  root:   { flex: 1, backgroundColor: '#0D1B2A' },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#0D1B2A' },
 
-  header:            { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 10, backgroundColor: colors.card, borderBottomWidth: 1, borderBottomColor: colors.border },
+  header:            { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 10, backgroundColor: 'rgba(255,255,255,0.04)', borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.08)' },
   backBtn:           { width: 40, alignItems: 'flex-start' },
   headerCenter:      { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, justifyContent: 'center' },
-  headerAvatar:      { width: 38, height: 38, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  headerAvatar:      { width: 38, height: 38, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   headerAvatarInitial: { fontSize: 16, fontWeight: '700', fontFamily: F.bold, color: '#fff' },
-  headerName:        { fontSize: 16, fontWeight: '700', fontFamily: F.bold, color: colors.fg1 },
-  headerSub:         { fontSize: 11, fontFamily: F.regular, color: colors.fg3, marginTop: 1 },
+  headerName:        { fontSize: 16, fontWeight: '700', fontFamily: F.bold, color: '#fff' },
+  headerSub:         { fontSize: 11, fontFamily: F.regular, color: 'rgba(255,255,255,0.5)', marginTop: 1 },
 
   listContent:       { padding: 16, gap: 2 },
   listEmpty:         { flex: 1 },
   emptyWrap:         { flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 60 },
-  emptyText:         { fontSize: 18, fontWeight: '700', fontFamily: F.bold, color: colors.fg1, marginBottom: 6 },
-  emptySub:          { fontSize: 14, fontFamily: F.regular, color: colors.fg3, textAlign: 'center' },
+  emptyText:         { fontSize: 18, fontWeight: '700', fontFamily: F.bold, color: '#fff', marginBottom: 6 },
+  emptySub:          { fontSize: 14, fontFamily: F.regular, color: 'rgba(255,255,255,0.5)', textAlign: 'center' },
 
   msgRow:            { flexDirection: 'row', alignItems: 'flex-end', marginBottom: 4 },
   msgRowMine:        { flexDirection: 'row-reverse' },
   msgRowTheirs:      {},
-  msgAvatar:         { width: 28, height: 28, borderRadius: 8, alignItems: 'center', justifyContent: 'center', marginRight: 6, marginBottom: 2, flexShrink: 0 },
+  msgAvatar:         { width: 28, height: 28, borderRadius: 9, alignItems: 'center', justifyContent: 'center', marginRight: 6, marginBottom: 2, flexShrink: 0 },
   msgAvatarInitial:  { fontSize: 12, fontWeight: '700', fontFamily: F.bold, color: '#fff' },
   msgAvatarSpacer:   { width: 34, flexShrink: 0 },
 
   bubble:            { borderRadius: 20, paddingHorizontal: 14, paddingVertical: 10 },
   bubbleMine:        { borderBottomRightRadius: 5 },
-  bubbleTheirs:      { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, borderBottomLeftRadius: 5 },
-  bubbleText:        { fontSize: 15, fontFamily: F.regular, color: colors.fg1, lineHeight: 21 },
+  bubbleTheirs:      { backgroundColor: 'rgba(255,255,255,0.08)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)', borderBottomLeftRadius: 5 },
+  bubbleText:        { fontSize: 15, fontFamily: F.regular, color: '#fff', lineHeight: 21 },
   bubbleTextMine:    { color: '#fff' },
 
-  time:              { fontSize: 11, fontFamily: F.regular, color: colors.fg3, marginTop: 4, marginHorizontal: 4 },
+  time:              { fontSize: 11, fontFamily: F.regular, color: 'rgba(255,255,255,0.4)', marginTop: 4, marginHorizontal: 4 },
   timeMine:          { textAlign: 'right' },
   timeTheirs:        { textAlign: 'left' },
 
-  inputRow:          { flexDirection: 'row', padding: 12, gap: 10, backgroundColor: colors.card, borderTopWidth: 1, borderTopColor: colors.border, alignItems: 'flex-end' },
-  input:             { flex: 1, borderWidth: 1.5, borderColor: colors.border, borderRadius: 22, paddingHorizontal: 16, paddingVertical: 10, fontSize: 15, fontFamily: F.regular, color: colors.fg1, maxHeight: 100, backgroundColor: colors.bg },
-  sendBtn:           { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
-  sendBtnDisabled:   { opacity: 0.38 },
+  inputRow:          { flexDirection: 'row', padding: 12, gap: 10, backgroundColor: 'rgba(255,255,255,0.04)', borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.08)', alignItems: 'flex-end' },
+  input:             { flex: 1, borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)', borderRadius: 22, paddingHorizontal: 16, paddingVertical: 10, fontSize: 15, fontFamily: F.regular, color: '#fff', maxHeight: 100, backgroundColor: 'rgba(255,255,255,0.06)' },
+  sendBtn:           { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
 })

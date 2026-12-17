@@ -1,42 +1,51 @@
 import { Tabs } from 'expo-router'
-import { View, Pressable, StyleSheet } from 'react-native'
-import { LinearGradient } from 'expo-linear-gradient'
+import { View, Text } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
-import { colors, CARD_GRADIENT } from '../../src/colors'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { F } from '../../src/fonts'
 
-function TabButton({ children, onPress, accessibilityState, style }) {
+// Custom tab button — renders the soft pink rounded-pill highlight behind the
+// active icon+label. React Navigation's tabBarStyle/tabBarItemStyle can't express
+// a per-item conditional background, so we take over tabBarButton entirely.
+function PillTabButton({ children, onPress, accessibilityState }) {
   const focused = accessibilityState?.selected
   return (
-    <Pressable onPress={onPress} style={[style, tb.item]}>
-      {focused && (
-        <LinearGradient colors={CARD_GRADIENT} style={tb.pill} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} />
-      )}
-      <View style={tb.content}>{children}</View>
-    </Pressable>
+    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 4 }}>
+      <View
+        onTouchEnd={onPress}
+        style={{
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 3,
+          paddingVertical: 7,
+          paddingHorizontal: 14,
+          borderRadius: 16,
+          backgroundColor: focused ? 'rgba(255,77,109,0.18)' : 'transparent',
+          minWidth: 64,
+        }}
+      >
+        {children}
+      </View>
+    </View>
   )
 }
 
-const tb = StyleSheet.create({
-  item:    { alignItems: 'center', justifyContent: 'center' },
-  pill:    { position: 'absolute', top: 2, bottom: 2, left: 6, right: 6, borderRadius: 16 },
-  content: { alignItems: 'center', justifyContent: 'center' },
-})
-
 export default function TabsLayout() {
+  const insets = useSafeAreaInsets()
+
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: colors.primary,
-        tabBarInactiveTintColor: colors.fg3,
-        tabBarButton: (props) => <TabButton {...props} />,
+        tabBarActiveTintColor: '#FF7A9E',
+        tabBarInactiveTintColor: 'rgba(255,255,255,0.5)',
+        tabBarButton: (props) => <PillTabButton {...props} />,
         tabBarStyle: {
-          backgroundColor: colors.bg,
-          borderTopColor: colors.border,
+          backgroundColor: '#0D1B2A',
+          borderTopColor: 'rgba(255,255,255,0.08)',
           borderTopWidth: 1,
-          height: 64,
-          paddingBottom: 10,
+          height: 54 + insets.bottom,
+          paddingBottom: Math.max(insets.bottom, 10),
           paddingTop: 4,
         },
         tabBarLabelStyle: { fontSize: 11, fontWeight: '600', fontFamily: F.semibold },
@@ -47,7 +56,7 @@ export default function TabsLayout() {
         options={{
           title: 'Discover',
           tabBarIcon: ({ color, focused }) => (
-            <Ionicons name={focused ? 'compass' : 'compass-outline'} size={24} color={color} />
+            <Ionicons name={focused ? 'sparkles' : 'sparkles-outline'} size={24} color={color} />
           ),
         }}
       />
@@ -56,7 +65,7 @@ export default function TabsLayout() {
         options={{
           title: 'Likes',
           tabBarIcon: ({ color, focused }) => (
-            <Ionicons name={focused ? 'star' : 'star-outline'} size={24} color={color} />
+            <Ionicons name={focused ? 'heart-circle' : 'heart-circle-outline'} size={24} color={color} />
           ),
         }}
       />
@@ -65,7 +74,7 @@ export default function TabsLayout() {
         options={{
           title: 'Matches',
           tabBarIcon: ({ color, focused }) => (
-            <Ionicons name={focused ? 'chatbubble' : 'chatbubble-outline'} size={24} color={color} />
+            <Ionicons name={focused ? 'chatbubbles' : 'chatbubbles-outline'} size={24} color={color} />
           ),
         }}
       />

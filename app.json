@@ -46,7 +46,9 @@
         {
           "photosPermission": "NepHearts uses your photo library so you can add profile photos."
         }
-      ]
+      ],
+      "expo-font",
+      "expo-status-bar"
     ],
     "extra": {
       "router": {},

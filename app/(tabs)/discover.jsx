@@ -4,24 +4,40 @@ import {
   TouchableOpacity, ActivityIndicator, Dimensions, ScrollView,
   Modal, TextInput, Switch, Image,
 } from 'react-native'
-import { LinearGradient } from 'expo-linear-gradient'
+import { BlurView } from 'expo-blur'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useFocusEffect } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { api } from '../../src/api'
-import { colors, CARD_GRADIENT } from '../../src/colors'
+import { colors } from '../../src/colors'
 import { F } from '../../src/fonts'
+
+// Tiny 26x26 dot tile tinted coral (#FF7A59, matches the logo mark's base tone) on
+// transparent, tiled via resizeMode="repeat" — this is the exact texture, not a stub.
+const DOT_PATTERN_URI = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABoAAAAaCAYAAACpSkzOAAAAP0lEQVQ4jWNgYPjPwMDAwMDAxIAKGP5jU8DIQIIC/JqxWMKISQEjMQoY0RQwEwqDUUyGWs1E0GpiFOA1CB8AXk8XBSDgnfsAAAAASUVORK5CYII='
 
 const SCREEN_W        = Dimensions.get('window').width
 const SCREEN_H        = Dimensions.get('window').height
 const SWIPE_THRESHOLD = SCREEN_W * 0.3
 const SWIPE_UP_THRESH = SCREEN_H * 0.22
 const TODAY = () => new Date().toISOString().slice(0, 10)
-const PHOTO_COUNT = 3
 
 const LOCATION_SCOPES = ['everywhere', 'country', 'state', 'city']
 const SCOPE_LABELS = { everywhere: 'Everywhere', country: 'My Country', state: 'My State', city: 'My City' }
+
+// Intent glyph shown next to the name — heart (dating), people (friendship), diamond (marriage)
+const INTENT = {
+  dating:     { icon: 'heart',   color: '#FF7A9E' },
+  friendship: { icon: 'people',  color: '#8FD8FF' },
+  marriage:   { icon: 'diamond', color: '#FFD166' },
+}
+
+function cardGradient(seed) {
+  const h = parseInt(seed) || 30
+  // Warm coral -> rose -> deep-red diagonal, shifted per profile
+  return [`hsl(${h},85%,68%)`, `hsl(${(h + 15) % 360},80%,55%)`, `hsl(${(h + 30) % 360},70%,32%)`]
+}
 
 export default function Discover() {
   const [profiles,    setProfiles]    = useState([])
@@ -160,7 +176,7 @@ export default function Discover() {
     ),
     onPanResponderRelease: (_, { dx, dy }) => {
       if (Math.abs(dx) < 8 && Math.abs(dy) < 8) {
-        const cardW = SCREEN_W - 32
+        const cardW = SCREEN_W
         commitSwipeRef.current?.(startXRef.current < cardW / 2 ? 'photo_prev' : 'photo_next')
         return
       }
@@ -232,7 +248,7 @@ export default function Discover() {
 
   if (loading) return (
     <SafeAreaView style={s.center}>
-      <ActivityIndicator size="large" color={colors.primary} />
+      <ActivityIndicator size="large" color="#fff" />
     </SafeAreaView>
   )
 
@@ -246,253 +262,176 @@ export default function Discover() {
           : `You've used all ${limit} likes today. Check back tomorrow.`}
       </Text>
       <TouchableOpacity onPress={async () => { await AsyncStorage.removeItem('nh_daily'); setDailyCount(0) }}>
-        <Text style={{ color: colors.fg3, marginTop: 16, fontSize: 13, fontFamily: F.regular }}>Reset (dev)</Text>
+        <Text style={{ color: 'rgba(255,255,255,0.6)', marginTop: 16, fontSize: 13, fontFamily: F.regular }}>Reset (dev)</Text>
       </TouchableOpacity>
     </SafeAreaView>
   )
 
   const profile = profiles[index]
+  const grad    = profile ? cardGradient(profile.avatar_seed) : []
+  const intent  = INTENT[profile?.intent] || INTENT.dating
 
   return (
-    <SafeAreaView style={s.root}>
+    <View style={s.root}>
       {toast ? <View style={s.toast}><Text style={s.toastText}>{toast}</Text></View> : null}
 
-      {/* Header */}
-      <View style={s.header}>
-        <View style={s.headerTop}>
-          <View style={s.logoRow}>
-            <Image source={require('../../assets/logo-mark.png')} style={s.logoImg} />
-            <Text style={s.logo}>Matina</Text>
-          </View>
-          <View style={s.headerRight}>
-            <TouchableOpacity onPress={() => setShowLikesInfo(true)} hitSlop={10}>
-              <Text style={s.counter}>{counterText}</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              onPress={openFilters}
-              style={[s.filterBtn, hasActiveFilters && s.filterBtnActive]}
-            >
-              <Ionicons
-                name="options-outline"
-                size={18}
-                color="#fff"
-              />
-            </TouchableOpacity>
-          </View>
-        </View>
-
-        {/* Photo progress bar */}
-        {profile && (
-          <View style={s.photoDots}>
-            {Array.from({ length: PHOTO_COUNT }).map((_, i) => (
-              <View key={i} style={[s.photoDot, i === photoIndex && s.photoDotActive]} />
-            ))}
-          </View>
-        )}
-      </View>
-
       {profile ? (
-        <Animated.View
-          style={[s.card, { transform: [{ translateX: pan.x }, { translateY: pan.y }, { rotate: tilt }] }]}
-          {...panResponder.panHandlers}
-        >
-          <LinearGradient colors={CARD_GRADIENT} style={s.cardBg}>
+        <View style={s.card}>
+          {/* Dot-pattern texture — tiled 26x26 dot tile, 12% opacity over the photo */}
+          <Image source={{ uri: DOT_PATTERN_URI }} style={s.dotOverlay} resizeMode="repeat" pointerEvents="none" />
+
+          {/* Gradient photo placeholder */}
+          <Animated.View
+            style={[s.cardBg, { transform: [{ translateX: pan.x }, { translateY: pan.y }, { rotate: tilt }] }]}
+            {...panResponder.panHandlers}
+          >
+            {/* Swap for a real <LinearGradient colors={grad}> once photo pipeline lands */}
+            <View style={[StyleSheet.absoluteFill, { backgroundColor: grad[1] }]} />
             <View style={s.avatarInner}>
               <Text style={s.avatarInitial}>{(profile.name || '?')[0]}</Text>
             </View>
-          </LinearGradient>
-
-            {/* Verified badge */}
-            {!!profile.is_verified && (
-              <View style={s.verifiedBadge}>
-                <Text style={{ color: '#fff', fontWeight: '800', fontSize: 11 }}>✓</Text>
-              </View>
-            )}
-
-            {/* Swipe stamps */}
-            <Animated.View style={[s.likeStamp, { opacity: likeOpacity }]}>
-              <Text style={s.likeStampText}>LIKE 💚</Text>
-            </Animated.View>
-            <Animated.View style={[s.passStamp, { opacity: passOpacity }]}>
-              <Text style={s.passStampText}>PASS 💔</Text>
-            </Animated.View>
-            {canSuperLike && (
-              <Animated.View style={[s.superStampWrap, { opacity: superLikeOpacity }]}>
-                <View style={s.superStamp}>
-                  <Text style={s.superStampText}>SUPER LIKE ⭐</Text>
-                </View>
-              </Animated.View>
-            )}
-
-            {/* Bottom overlay */}
-            <View style={s.infoOverlay}>
-              <Text style={s.name} numberOfLines={1}>
-                {profile.name}{profile.age ? `, ${profile.age}` : ''}
-              </Text>
-
-              {photoIndex === 0 && profile.city ? (
-                <Text style={s.location} numberOfLines={1}>📍 {profile.city}</Text>
-              ) : null}
-
-              {photoIndex === 1 && profile.bio ? (
-                <Text style={s.bio} numberOfLines={3}>{profile.bio}</Text>
-              ) : null}
-
-              {photoIndex === 2 ? (
-                <View style={s.chips}>
-                  {profile.occupation && <Chip icon="briefcase-outline" text={profile.occupation} />}
-                  {profile.education  && <Chip icon="school-outline"    text={profile.education} />}
-                  {profile.religion   && <Chip icon="infinite-outline"  text={profile.religion} />}
-                  {profile.height     && <Chip icon="resize-outline"    text={profile.height} />}
-                  {profile.drinking   && <Chip icon="wine-outline"      text={profile.drinking} />}
-                </View>
-              ) : null}
-
-              {/* Action buttons */}
-              <View style={s.overlayButtons}>
-                {canUndo && (
-                  <ActionBtn icon="arrow-undo-outline" onPress={undo} color={colors.amber} />
-                )}
-                <ActionBtn icon="close" onPress={() => commitSwipe('pass')} color="#EF4444" size />
-                <LikeBtn onPress={() => commitSwipe('like')} />
-              </View>
-            </View>
           </Animated.View>
-        ) : (
-          <View style={s.oosContainer}>
-            <Text style={{ fontSize: 44 }}>🎉</Text>
-            <Text style={s.oosHead}>You've seen everyone!</Text>
-            <Text style={s.oosBody}>
-              {hasActiveFilters
-                ? 'No more profiles match your filters. Try widening them.'
-                : 'Check back later for new profiles.'}
-            </Text>
-            {hasActiveFilters && (
-              <TouchableOpacity style={[s.upgradeBtn, s.outlineBtn]} onPress={openFilters}>
-                <Text style={[s.upgradeBtnText, { color: colors.primary }]}>Change Filters</Text>
-              </TouchableOpacity>
-            )}
-            <TouchableOpacity style={[s.upgradeBtn, { marginTop: 10 }]} onPress={loadProfiles}>
-              <Text style={s.upgradeBtnText}>Refresh</Text>
-            </TouchableOpacity>
-          </View>
-        )}
 
-      {/* Likes info modal */}
-      <Modal visible={showLikesInfo} animationType="slide" transparent presentationStyle="overFullScreen">
-        <View style={s.modalOverlay}>
-          <TouchableOpacity style={StyleSheet.absoluteFill} activeOpacity={1} onPress={() => setShowLikesInfo(false)} />
-          <View style={[s.modalSheet, { maxHeight: '60%' }]}>
-            <View style={s.handle} />
-            <View style={s.modalHeader}>
-              <View style={s.modalHeaderSide} />
-              <Text style={s.modalTitle}>Daily Likes</Text>
-              <TouchableOpacity onPress={() => setShowLikesInfo(false)} hitSlop={16} style={s.modalHeaderSide}>
-                <Ionicons name="close-circle" size={26} color={colors.fg3} />
-              </TouchableOpacity>
+          {/* Top scrim so header/status text stays legible */}
+          <View style={s.topScrim} pointerEvents="none" />
+
+          {/* Header — glassy, floats over the photo */}
+          <SafeAreaView style={s.headerSafe} edges={['top']}>
+            <View style={s.header}>
+              <View style={s.logoRow}>
+                <Image source={require('../../assets/logo-mark.png')} style={[s.logoImg, { tintColor: '#fff' }]} />
+                <Text style={s.logo}>Matina</Text>
+              </View>
+              <View style={s.headerRight}>
+                <TouchableOpacity onPress={() => setShowLikesInfo(true)} style={s.counterPill}>
+                  <Text style={s.counter}>{counterText}</Text>
+                </TouchableOpacity>
+                <TouchableOpacity onPress={openFilters} style={s.filterBtn}>
+                  <Ionicons name="options-outline" size={16} color="#fff" />
+                </TouchableOpacity>
+              </View>
+            </View>
+            <View style={s.photoDots}>
+              {[0, 1, 2].map(i => (
+                <View key={i} style={[s.photoDot, i === photoIndex && s.photoDotActive]} />
+              ))}
+            </View>
+          </SafeAreaView>
+
+          {profile.is_verified && <View style={s.verifiedBadge}><Text style={s.verifiedTick}>✓</Text></View>}
+
+          {/* Swipe stamps */}
+          <Animated.View style={[s.likeStamp, { opacity: likeOpacity }]} pointerEvents="none">
+            <Text style={s.likeStampText}>LIKE</Text>
+          </Animated.View>
+          <Animated.View style={[s.passStamp, { opacity: passOpacity }]} pointerEvents="none">
+            <Text style={s.passStampText}>PASS</Text>
+          </Animated.View>
+          {canSuperLike && (
+            <Animated.View style={[s.superStampWrap, { opacity: superLikeOpacity }]} pointerEvents="none">
+              <View style={s.superStamp}><Text style={s.superStampText}>SUPER LIKE</Text></View>
+            </Animated.View>
+          )}
+
+          {/* Bottom overlay */}
+          <View style={s.infoOverlay} pointerEvents="box-none">
+            <View style={s.nameRow}>
+              <Text style={s.name} numberOfLines={1}>
+                {profile.name}<Text style={s.age}> {profile.age}</Text>
+              </Text>
+              <Ionicons name={intent.icon} size={18} color={intent.color} style={{ marginLeft: 8 }} />
             </View>
 
-            <ScrollView contentContainerStyle={s.modalBody} showsVerticalScrollIndicator={false}>
-              {/* Tier badge */}
-              {(() => {
-                const tierMeta = {
-                  free:     { label: 'Free',       color: colors.fg3,  icon: '☁️' },
-                  gold:     { label: 'Gold',        color: '#F59E0B',   icon: '🥇' },
-                  platinum: { label: 'Platinum',    color: '#8B5CF6',   icon: '🔷' },
-                  diamond:  { label: 'Diamond',     color: '#06B6D4',   icon: '💎' },
-                }
-                const meta = tierMeta[tier] || tierMeta.free
-                const used = dailyCount
-                const total = limit === Infinity ? null : limit
-                const pct = total ? Math.min(used / total, 1) : 0
+            {photoIndex === 0 && profile.city ? (
+              <Text style={s.location} numberOfLines={1}><Ionicons name="location" size={13} color="rgba(255,255,255,0.9)" /> {profile.city}{profile.country ? `, ${profile.country}` : ''}</Text>
+            ) : null}
 
-                return (
-                  <>
-                    <View style={s.liTierRow}>
-                      <Text style={s.liTierIcon}>{meta.icon}</Text>
-                      <View style={{ flex: 1 }}>
-                        <Text style={[s.liTierLabel, { color: meta.color }]}>{meta.label} Plan</Text>
-                        <Text style={s.liTierSub}>
-                          {total ? `${total} likes per day` : 'Unlimited likes'}
-                        </Text>
-                      </View>
-                    </View>
+            {photoIndex === 1 && profile.bio ? (
+              <Text style={s.bio} numberOfLines={3}>{profile.bio}</Text>
+            ) : null}
 
-                    {/* Progress */}
-                    <View style={s.liProgressCard}>
-                      <View style={s.liProgressTop}>
-                        <Text style={s.liProgressLabel}>Used today</Text>
-                        <Text style={[s.liProgressCount, { color: meta.color }]}>
-                          {used}{total ? `/${total}` : ''}
-                        </Text>
-                      </View>
-                      {total ? (
-                        <View style={s.liTrack}>
-                          <View style={[s.liFill, { width: `${pct * 100}%`, backgroundColor: meta.color }]} />
-                        </View>
-                      ) : (
-                        <View style={s.liInfiniteRow}>
-                          <Ionicons name="infinite-outline" size={22} color={meta.color} />
-                          <Text style={[s.liInfiniteText, { color: meta.color }]}>Unlimited</Text>
-                        </View>
-                      )}
-                      <Text style={s.liReset}>Resets at midnight · local time</Text>
-                    </View>
+            {photoIndex === 2 ? (
+              <View style={s.chips}>
+                {profile.occupation && <Chip icon="briefcase-outline" text={profile.occupation} />}
+                {profile.education  && <Chip icon="school-outline"    text={profile.education} />}
+                {profile.religion   && <Chip icon="infinite-outline"  text={profile.religion} />}
+                {profile.height     && <Chip icon="resize-outline"    text={profile.height} />}
+                {profile.drinking   && <Chip icon="wine-outline"      text={profile.drinking} />}
+              </View>
+            ) : null}
 
-                    {/* Upgrade nudge */}
-                    {tier !== 'diamond' && (
-                      <View style={s.liUpgradeCard}>
-                        <Text style={s.liUpgradeTitle}>
-                          {tier === 'free'     ? '🚀 Get 5× more likes' :
-                           tier === 'gold'     ? '✨ Get 3× more likes' :
-                                                '💫 Go unlimited'}
-                        </Text>
-                        <Text style={s.liUpgradeSub}>
-                          {tier === 'free'     ? 'Upgrade to Gold for 50 likes/day' :
-                           tier === 'gold'     ? 'Upgrade to Platinum for 150 likes/day + Super Like' :
-                                                'Upgrade to Diamond for unlimited likes + all features'}
-                        </Text>
-                      </View>
-                    )}
-
-                    {/* Dev reset */}
-                    <TouchableOpacity
-                      style={s.liDevReset}
-                      onPress={async () => {
-                        await AsyncStorage.removeItem('nh_daily')
-                        setDailyCount(0)
-                        setShowLikesInfo(false)
-                      }}
-                    >
-                      <Text style={s.liDevResetText}>Reset counter (dev)</Text>
-                    </TouchableOpacity>
-                  </>
-                )
-              })()}
-            </ScrollView>
+            <View style={s.overlayButtons}>
+              {canUndo && <GhostBtn icon="arrow-undo" color="#FFD08A" onPress={undo} />}
+              <GhostBtn icon="close" color="#fff" size onPress={() => commitSwipe('pass')} />
+              {canSuperLike && <GhostBtn icon="star" color="#8FD8FF" size onPress={() => commitSwipe('super_like')} />}
+              <HeartBtn onPress={() => commitSwipe('like')} />
+            </View>
           </View>
+        </View>
+      ) : (
+        <SafeAreaView style={s.oosContainer}>
+          <Text style={{ fontSize: 44 }}>🎉</Text>
+          <Text style={s.oosHead}>You've seen everyone!</Text>
+          <Text style={s.oosBody}>
+            {hasActiveFilters
+              ? 'No more profiles match your filters. Try widening them.'
+              : 'Check back later for new profiles.'}
+          </Text>
+          {hasActiveFilters && (
+            <TouchableOpacity style={[s.upgradeBtn, s.outlineBtn]} onPress={openFilters}>
+              <Text style={[s.upgradeBtnText, { color: '#fff' }]}>Change Filters</Text>
+            </TouchableOpacity>
+          )}
+          <TouchableOpacity style={[s.upgradeBtn, { marginTop: 10 }]} onPress={loadProfiles}>
+            <Text style={s.upgradeBtnText}>Refresh</Text>
+          </TouchableOpacity>
+        </SafeAreaView>
+      )}
+
+      {/* Likes info sheet — dark glass */}
+      <Modal visible={showLikesInfo} animationType="slide" transparent presentationStyle="overFullScreen">
+        <View style={s.sheetScrim}>
+          <TouchableOpacity style={StyleSheet.absoluteFill} activeOpacity={1} onPress={() => setShowLikesInfo(false)} />
+          <BlurView intensity={40} tint="dark" style={[s.sheet, { maxHeight: '60%' }]}>
+            <View style={s.sheetTint} />
+            <View style={s.handle} />
+            <View style={s.sheetHeader}>
+              <View style={s.sheetHeaderSide} />
+              <Text style={s.sheetTitle}>Daily Likes</Text>
+              <TouchableOpacity onPress={() => setShowLikesInfo(false)} hitSlop={16} style={s.sheetHeaderSide}>
+                <Ionicons name="close-circle" size={24} color="rgba(255,255,255,0.6)" />
+              </TouchableOpacity>
+            </View>
+            <ScrollView contentContainerStyle={s.sheetBody} showsVerticalScrollIndicator={false}>
+              <LikesInfoBody tier={tier} dailyCount={dailyCount} limit={limit} />
+              <TouchableOpacity
+                style={s.devReset}
+                onPress={async () => { await AsyncStorage.removeItem('nh_daily'); setDailyCount(0); setShowLikesInfo(false) }}
+              >
+                <Text style={s.devResetText}>Reset counter (dev)</Text>
+              </TouchableOpacity>
+            </ScrollView>
+          </BlurView>
         </View>
       </Modal>
 
-      {/* Filter modal */}
+      {/* Filter sheet — dark glass */}
       <Modal visible={showFilters} animationType="slide" transparent presentationStyle="overFullScreen">
-        <View style={s.modalOverlay}>
+        <View style={s.sheetScrim}>
           <TouchableOpacity style={StyleSheet.absoluteFill} activeOpacity={1} onPress={() => setShowFilters(false)} />
-
-          <View style={s.modalSheet}>
+          <BlurView intensity={40} tint="dark" style={s.sheet}>
+            <View style={s.sheetTint} />
             <View style={s.handle} />
-
-            <View style={s.modalHeader}>
-              <TouchableOpacity onPress={resetFilters} hitSlop={12} style={s.modalHeaderSide}>
+            <View style={s.sheetHeader}>
+              <TouchableOpacity onPress={resetFilters} hitSlop={12} style={s.sheetHeaderSide}>
                 <Text style={s.resetLink}>Reset</Text>
               </TouchableOpacity>
-              <Text style={s.modalTitle}>Filters</Text>
-              <TouchableOpacity onPress={() => setShowFilters(false)} hitSlop={16} style={s.modalHeaderSide}>
-                <Ionicons name="close-circle" size={26} color={colors.fg3} />
+              <Text style={s.sheetTitle}>Filters</Text>
+              <TouchableOpacity onPress={() => setShowFilters(false)} hitSlop={16} style={s.sheetHeaderSide}>
+                <Ionicons name="close-circle" size={24} color="rgba(255,255,255,0.6)" />
               </TouchableOpacity>
             </View>
-
-            <ScrollView contentContainerStyle={s.modalBody} showsVerticalScrollIndicator={false}>
+            <ScrollView contentContainerStyle={s.sheetBody} showsVerticalScrollIndicator={false}>
               <Text style={s.sectionLabel}>Show me people from</Text>
               <View style={s.scopeGrid}>
                 {LOCATION_SCOPES.map(scope => (
@@ -501,30 +440,22 @@ export default function Discover() {
                     style={[s.scopeBtn, draftScope === scope && s.scopeBtnActive]}
                     onPress={() => setDraftScope(scope)}
                   >
-                    {draftScope === scope && (
-                      <Ionicons name="checkmark-circle" size={15} color="#fff" style={{ marginRight: 4 }} />
-                    )}
-                    <Text style={[s.scopeBtnText, draftScope === scope && s.scopeBtnTextActive]}>
-                      {SCOPE_LABELS[scope]}
-                    </Text>
+                    {draftScope === scope && <Ionicons name="checkmark-circle" size={14} color="#fff" style={{ marginRight: 4 }} />}
+                    <Text style={s.scopeBtnText}>{SCOPE_LABELS[scope]}</Text>
                   </TouchableOpacity>
                 ))}
               </View>
 
               <View style={s.sectionHeader}>
                 <Text style={s.sectionLabel}>Specific location</Text>
-                {!canLocFilter && (
-                  <View style={s.diamondBadge}>
-                    <Text style={s.diamondBadgeText}>💎 Diamond only</Text>
-                  </View>
-                )}
+                {!canLocFilter && <View style={s.diamondBadge}><Text style={s.diamondBadgeText}>💎 Diamond only</Text></View>}
               </View>
 
               <View style={[s.inputGroup, !canLocFilter && s.inputGroupLocked]}>
                 <TextInput
                   style={s.textInput}
                   placeholder="City  (e.g. Dallas)"
-                  placeholderTextColor={colors.fg3}
+                  placeholderTextColor="rgba(255,255,255,0.4)"
                   value={draftCity}
                   onChangeText={setDraftCity}
                   editable={canLocFilter}
@@ -533,7 +464,7 @@ export default function Discover() {
                 <TextInput
                   style={s.textInput}
                   placeholder="State / Province"
-                  placeholderTextColor={colors.fg3}
+                  placeholderTextColor="rgba(255,255,255,0.4)"
                   value={draftState}
                   onChangeText={setDraftState}
                   editable={canLocFilter}
@@ -542,14 +473,14 @@ export default function Discover() {
                 <TextInput
                   style={s.textInput}
                   placeholder="Country  (e.g. USA)"
-                  placeholderTextColor={colors.fg3}
+                  placeholderTextColor="rgba(255,255,255,0.4)"
                   value={draftCountry}
                   onChangeText={setDraftCountry}
                   editable={canLocFilter}
                 />
                 {!canLocFilter && (
                   <View style={s.lockBanner}>
-                    <Ionicons name="lock-closed" size={14} color={colors.fg3} />
+                    <Ionicons name="lock-closed" size={14} color="rgba(255,255,255,0.5)" />
                     <Text style={s.lockBannerText}>Upgrade to Diamond to unlock location filters</Text>
                   </View>
                 )}
@@ -563,22 +494,71 @@ export default function Discover() {
                 <Switch
                   value={draftVerified}
                   onValueChange={setDraftVerified}
-                  trackColor={{ false: colors.border, true: colors.primary }}
+                  trackColor={{ false: 'rgba(255,255,255,0.18)', true: '#FF4D6D' }}
                   thumbColor="#fff"
                   disabled={!canLocFilter}
                 />
               </View>
             </ScrollView>
-
-            <View style={s.modalFooter}>
+            <View style={s.sheetFooter}>
               <TouchableOpacity style={s.applyBtn} onPress={applyFilters}>
                 <Text style={s.applyBtnText}>Apply Filters</Text>
               </TouchableOpacity>
             </View>
-          </View>
+          </BlurView>
         </View>
       </Modal>
-    </SafeAreaView>
+    </View>
+  )
+}
+
+function LikesInfoBody({ tier, dailyCount, limit }) {
+  const tierMeta = {
+    free:     { label: 'Free',     color: 'rgba(255,255,255,0.7)', icon: '☁️' },
+    gold:     { label: 'Gold',     color: '#F5C542', icon: '🥇' },
+    platinum: { label: 'Platinum', color: '#B891FF', icon: '🔷' },
+    diamond:  { label: 'Diamond',  color: '#7BE0EF', icon: '💎' },
+  }
+  const meta  = tierMeta[tier] || tierMeta.free
+  const total = limit === Infinity ? null : limit
+  const pct   = total ? Math.min(dailyCount / total, 1) : 0
+  return (
+    <>
+      <View style={s.liTierRow}>
+        <Text style={s.liTierIcon}>{meta.icon}</Text>
+        <View style={{ flex: 1 }}>
+          <Text style={[s.liTierLabel, { color: meta.color }]}>{meta.label} Plan</Text>
+          <Text style={s.liTierSub}>{total ? `${total} likes per day` : 'Unlimited likes'}</Text>
+        </View>
+      </View>
+      <View style={s.liProgressCard}>
+        <View style={s.liProgressTop}>
+          <Text style={s.liProgressLabel}>Used today</Text>
+          <Text style={[s.liProgressCount, { color: meta.color }]}>{dailyCount}{total ? `/${total}` : ''}</Text>
+        </View>
+        {total ? (
+          <View style={s.liTrack}><View style={[s.liFill, { width: `${pct * 100}%`, backgroundColor: meta.color }]} /></View>
+        ) : (
+          <View style={s.liInfiniteRow}>
+            <Ionicons name="infinite-outline" size={20} color={meta.color} />
+            <Text style={[s.liInfiniteText, { color: meta.color }]}>Unlimited</Text>
+          </View>
+        )}
+        <Text style={s.liReset}>Resets at midnight · local time</Text>
+      </View>
+      {tier !== 'diamond' && (
+        <View style={s.liUpgradeCard}>
+          <Text style={s.liUpgradeTitle}>
+            {tier === 'free' ? '🚀 Get 5× more likes' : tier === 'gold' ? '✨ Get 3× more likes' : '💫 Go unlimited'}
+          </Text>
+          <Text style={s.liUpgradeSub}>
+            {tier === 'free' ? 'Upgrade to Gold for 50 likes/day'
+              : tier === 'gold' ? 'Upgrade to Platinum for 150 likes/day + Super Like'
+              : 'Upgrade to Diamond for unlimited likes + all features'}
+          </Text>
+        </View>
+      )}
+    </>
   )
 }
 
@@ -591,144 +571,145 @@ function Chip({ icon, text }) {
   )
 }
 
-function ActionBtn({ icon, onPress, color, size }) {
+// Frosted-glass action button — undo / pass / super-like
+function GhostBtn({ icon, onPress, color, size }) {
   return (
-    <TouchableOpacity
-      onPress={onPress}
-      style={[s.actionBtn, size && s.actionBtnLg, { borderColor: color }]}
-    >
-      <Ionicons name={icon} size={size ? 28 : 22} color={color} />
+    <TouchableOpacity onPress={onPress} style={[s.ghostBtn, size && s.ghostBtnLg]}>
+      <BlurView intensity={30} tint="light" style={StyleSheet.absoluteFill} />
+      <View style={s.ghostBtnTint} />
+      <Ionicons name={icon} size={size ? 24 : 18} color={color} />
     </TouchableOpacity>
   )
 }
 
-function LikeBtn({ onPress }) {
+// The like CTA — same glass treatment, warm pink tint + glow
+function HeartBtn({ onPress }) {
   return (
-    <TouchableOpacity onPress={onPress} activeOpacity={0.85} style={s.likeBtnWrap}>
-      <LinearGradient
-        colors={['#FF7A59', '#FF4D6D', '#C22A48']}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={s.likeBtnGrad}
-      >
-        <Ionicons name="heart" size={30} color="#fff" />
-      </LinearGradient>
+    <TouchableOpacity onPress={onPress} activeOpacity={0.85} style={s.heartBtn}>
+      <BlurView intensity={30} tint="light" style={StyleSheet.absoluteFill} />
+      <View style={s.heartBtnTint} />
+      <Ionicons name="heart" size={29} color="#fff" />
     </TouchableOpacity>
   )
 }
 
 const s = StyleSheet.create({
-  root:   { flex: 1, backgroundColor: colors.bg },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, backgroundColor: colors.bg },
+  root:   { flex: 1, backgroundColor: '#0D1B2A' },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, backgroundColor: '#0D1B2A' },
 
-  header:      { backgroundColor: 'rgba(43,7,19,0.75)', zIndex: 10 },
-  headerTop:   { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 20, paddingVertical: 10 },
-  headerRight: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  logoRow:     { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  logoImg:     { width: 28, height: 28 },
-  logo:        { fontSize: 22, fontWeight: '800', fontFamily: F.extrabold, color: '#fff' },
-  counter:     { fontSize: 13, fontFamily: F.regular, color: 'rgba(255,255,255,0.85)' },
-  filterBtn:       { width: 36, height: 36, borderRadius: 18, borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.3)', alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.12)' },
-  filterBtnActive: { backgroundColor: colors.primary, borderColor: colors.primary },
+  card:        { flex: 1, position: 'relative', overflow: 'hidden' },
+  cardBg:      { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center' },
+  dotOverlay:  { ...StyleSheet.absoluteFillObject, opacity: 0.12 },
+  topScrim:    { position: 'absolute', top: 0, left: 0, right: 0, height: 130, backgroundColor: 'rgba(13,27,42,0.55)' },
+  avatarInner:   { width: 126, height: 126, borderRadius: 63, borderWidth: 2.5, borderColor: 'rgba(255,255,255,0.55)', alignItems: 'center', justifyContent: 'center' },
+  avatarInitial: { fontSize: 52, fontWeight: '800', fontFamily: F.extrabold, color: '#fff' },
 
-  card:          { flex: 1, overflow: 'hidden', elevation: 8 },
-  cardBg:        { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center' },
-  avatarInner:   { width: 118, height: 118, borderRadius: 59, backgroundColor: 'rgba(255,255,255,0.22)', alignItems: 'center', justifyContent: 'center' },
-  avatarInitial: { fontSize: 54, fontWeight: '800', fontFamily: F.extrabold, color: '#fff' },
+  headerSafe:  { position: 'absolute', top: 0, left: 0, right: 0 },
+  header:      { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 18, paddingTop: 4 },
+  headerRight: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  logoRow:     { flexDirection: 'row', alignItems: 'center', gap: 7 },
+  logoImg:     { width: 22, height: 22 },
+  logo:        { fontSize: 19, fontWeight: '800', fontFamily: F.extrabold, color: '#fff' },
+  counterPill: { backgroundColor: 'rgba(255,255,255,0.2)', borderRadius: 99, paddingHorizontal: 12, paddingVertical: 6 },
+  counter:     { fontSize: 12, fontWeight: '700', fontFamily: F.bold, color: '#fff' },
+  filterBtn:   { width: 34, height: 34, borderRadius: 17, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' },
 
-  photoDots:      { flexDirection: 'row', gap: 4, paddingHorizontal: 20, paddingBottom: 10, zIndex: 10 },
-  photoDot:       { flex: 1, height: 3, borderRadius: 99, backgroundColor: 'rgba(255,255,255,0.38)' },
-  photoDotActive: { backgroundColor: 'rgba(255,255,255,0.95)' },
+  photoDots:      { flexDirection: 'row', gap: 4, paddingHorizontal: 18, marginTop: 10 },
+  photoDot:       { flex: 1, height: 2.5, borderRadius: 99, backgroundColor: 'rgba(255,255,255,0.32)' },
+  photoDotActive: { backgroundColor: '#fff' },
 
-  verifiedBadge: { position: 'absolute', top: 22, right: 14, width: 28, height: 28, borderRadius: 14, backgroundColor: colors.emerald, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#fff', zIndex: 10 },
+  verifiedBadge: { position: 'absolute', top: 80, right: 18, width: 24, height: 24, borderRadius: 12, backgroundColor: 'rgba(47,174,108,0.9)', alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: '#fff' },
+  verifiedTick:  { color: '#fff', fontWeight: '800', fontSize: 10 },
 
-  likeStamp:     { position: 'absolute', top: 44, left: 16, borderWidth: 3, borderColor: '#22C55E', borderRadius: 8, paddingHorizontal: 10, paddingVertical: 5, transform: [{ rotate: '-15deg' }] },
+  likeStamp:     { position: 'absolute', top: 100, left: 16, borderWidth: 3, borderColor: '#22C55E', borderRadius: 8, paddingHorizontal: 10, paddingVertical: 5, transform: [{ rotate: '-15deg' }] },
   likeStampText: { color: '#22C55E', fontWeight: '900', fontFamily: F.extrabold, fontSize: 22 },
-  passStamp:     { position: 'absolute', top: 44, right: 16, borderWidth: 3, borderColor: '#EF4444', borderRadius: 8, paddingHorizontal: 10, paddingVertical: 5, transform: [{ rotate: '15deg' }] },
+  passStamp:     { position: 'absolute', top: 100, right: 16, borderWidth: 3, borderColor: '#EF4444', borderRadius: 8, paddingHorizontal: 10, paddingVertical: 5, transform: [{ rotate: '15deg' }] },
   passStampText: { color: '#EF4444', fontWeight: '900', fontFamily: F.extrabold, fontSize: 22 },
   superStampWrap:{ position: 'absolute', top: '38%', left: 0, right: 0, alignItems: 'center' },
   superStamp:    { borderWidth: 3, borderColor: '#F59E0B', borderRadius: 8, paddingHorizontal: 16, paddingVertical: 8 },
-  superStampText:{ color: '#F59E0B', fontWeight: '900', fontFamily: F.extrabold, fontSize: 22 },
+  superStampText:{ color: '#F59E0B', fontWeight: '900', fontFamily: F.extrabold, fontSize: 20 },
 
-  infoOverlay: { position: 'absolute', bottom: 0, left: 0, right: 0, paddingHorizontal: 20, paddingTop: 72, paddingBottom: 28 },
-  name:        { fontSize: 26, fontWeight: '800', fontFamily: F.extrabold, color: '#fff', marginBottom: 4, textShadowColor: 'rgba(0,0,0,0.5)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 4 },
-  location:    { fontSize: 15, fontFamily: F.medium, color: '#fff', marginBottom: 4, textShadowColor: 'rgba(0,0,0,0.4)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 3 },
-  bio:         { fontSize: 14, fontFamily: F.regular, color: '#fff', lineHeight: 20, marginBottom: 4, textShadowColor: 'rgba(0,0,0,0.4)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 3 },
-  chips:       { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  chip:        { backgroundColor: 'rgba(255,255,255,0.2)', borderRadius: 99, paddingHorizontal: 10, paddingVertical: 4, flexDirection: 'row', alignItems: 'center', gap: 4 },
+  infoOverlay: { position: 'absolute', bottom: 0, left: 0, right: 0, paddingHorizontal: 22, paddingTop: 110, paddingBottom: 30 },
+  nameRow:     { flexDirection: 'row', alignItems: 'center' },
+  name:        { fontSize: 30, fontWeight: '800', fontFamily: F.extrabold, color: '#fff', letterSpacing: -0.5 },
+  age:         { fontSize: 30, fontWeight: '500', fontFamily: F.medium, color: 'rgba(255,255,255,0.8)' },
+  location:    { fontSize: 14, fontFamily: F.regular, color: 'rgba(255,255,255,0.9)', marginTop: 6 },
+  bio:         { fontSize: 14, fontFamily: F.regular, color: 'rgba(255,255,255,0.92)', lineHeight: 20, marginTop: 6, maxWidth: 280 },
+  chips:       { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 6 },
+  chip:        { backgroundColor: 'rgba(255,255,255,0.2)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.3)', borderRadius: 99, paddingHorizontal: 10, paddingVertical: 5, flexDirection: 'row', alignItems: 'center', gap: 5 },
   chipText:    { fontSize: 12, fontFamily: F.semibold, color: '#fff' },
 
-  overlayButtons: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 20, marginTop: 18 },
-  actionBtn:      { width: 56, height: 56, borderRadius: 28, borderWidth: 0, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.45)', shadowColor: '#000', shadowOpacity: 0.2, shadowRadius: 8, elevation: 5 },
-  actionBtnLg:    { width: 68, height: 68, borderRadius: 34 },
-  likeBtnWrap:    { shadowColor: '#FF4D6D', shadowOpacity: 0.5, shadowRadius: 12, elevation: 8 },
-  likeBtnGrad:    { width: 72, height: 72, borderRadius: 36, alignItems: 'center', justifyContent: 'center' },
+  overlayButtons: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 16, marginTop: 22 },
+  ghostBtn:       { width: 48, height: 48, borderRadius: 24, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(255,255,255,0.3)', alignItems: 'center', justifyContent: 'center' },
+  ghostBtnLg:     { width: 58, height: 58, borderRadius: 29 },
+  ghostBtnTint:   { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(255,255,255,0.16)' },
+  heartBtn:       { width: 70, height: 70, borderRadius: 35, overflow: 'hidden', borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.45)', alignItems: 'center', justifyContent: 'center', shadowColor: '#FF4D6D', shadowOpacity: 0.4, shadowRadius: 16, elevation: 8 },
+  heartBtnTint:   { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(255,120,140,0.32)' },
 
   toast:     { position: 'absolute', top: 100, alignSelf: 'center', backgroundColor: 'rgba(0,0,0,0.78)', paddingHorizontal: 20, paddingVertical: 10, borderRadius: 20, zIndex: 999 },
   toastText: { color: '#fff', fontWeight: '600', fontFamily: F.semibold, fontSize: 14 },
 
-  oosContainer: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32 },
-  oosHead:      { fontSize: 22, fontWeight: '700', fontFamily: F.bold, color: colors.fg1, marginBottom: 8, marginTop: 16, textAlign: 'center' },
-  oosBody:      { fontSize: 14, fontFamily: F.regular, color: colors.fg3, textAlign: 'center', marginBottom: 24, lineHeight: 20 },
+  oosContainer: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32, backgroundColor: '#0D1B2A' },
+  oosHead:      { fontSize: 22, fontWeight: '700', fontFamily: F.bold, color: '#fff', marginBottom: 8, marginTop: 16, textAlign: 'center' },
+  oosBody:      { fontSize: 14, fontFamily: F.regular, color: 'rgba(255,255,255,0.6)', textAlign: 'center', marginBottom: 24, lineHeight: 20 },
   upgradeBtn:     { backgroundColor: colors.primary, borderRadius: 12, paddingHorizontal: 32, paddingVertical: 14 },
-  outlineBtn:     { backgroundColor: 'transparent', borderWidth: 1.5, borderColor: colors.primary, marginBottom: 0 },
+  outlineBtn:     { backgroundColor: 'transparent', borderWidth: 1.5, borderColor: '#fff', marginBottom: 0 },
   upgradeBtnText: { color: '#fff', fontWeight: '700', fontFamily: F.bold, fontSize: 16 },
 
-  modalOverlay:      { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'flex-end' },
-  modalSheet:        { backgroundColor: colors.bg, borderTopLeftRadius: 28, borderTopRightRadius: 28, maxHeight: '88%' },
-  handle:            { width: 40, height: 4, borderRadius: 99, backgroundColor: colors.border, alignSelf: 'center', marginTop: 12, marginBottom: 4 },
-  modalHeader:       { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: colors.border },
-  modalHeaderSide:   { width: 60 },
-  modalTitle:        { fontSize: 17, fontWeight: '700', fontFamily: F.bold, color: colors.fg1, textAlign: 'center' },
-  resetLink:         { fontSize: 14, fontWeight: '600', fontFamily: F.semibold, color: colors.primary },
-  modalBody:         { padding: 20, paddingBottom: 8 },
+  sheetScrim:  { flex: 1, backgroundColor: 'rgba(0,0,0,0.25)', justifyContent: 'flex-end' },
+  sheet:       { borderTopLeftRadius: 26, borderTopRightRadius: 26, maxHeight: '88%', overflow: 'hidden' },
+  sheetTint:   { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(20,26,38,0.42)' },
+  handle:      { width: 40, height: 4, borderRadius: 99, backgroundColor: 'rgba(255,255,255,0.25)', alignSelf: 'center', marginTop: 12, marginBottom: 4 },
+  sheetHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.1)' },
+  sheetHeaderSide: { width: 60 },
+  sheetTitle:  { fontSize: 16.5, fontWeight: '700', fontFamily: F.bold, color: '#fff', textAlign: 'center' },
+  resetLink:   { fontSize: 13.5, fontWeight: '600', fontFamily: F.semibold, color: '#FF9CB0' },
+  sheetBody:   { padding: 20, paddingBottom: 8 },
+  sheetFooter: { padding: 20, paddingTop: 16, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.1)' },
 
-  sectionLabel:      { fontSize: 12, fontWeight: '700', fontFamily: F.bold, color: colors.fg3, textTransform: 'uppercase', letterSpacing: 0.6, marginBottom: 12 },
-  sectionHeader:     { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 24, marginBottom: 12 },
+  sectionLabel:  { fontSize: 11.5, fontWeight: '700', fontFamily: F.bold, color: 'rgba(255,255,255,0.55)', textTransform: 'uppercase', letterSpacing: 0.6, marginBottom: 12 },
+  sectionHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 24, marginBottom: 12 },
   diamondBadge:      { backgroundColor: '#7C3AED', borderRadius: 99, paddingHorizontal: 9, paddingVertical: 3 },
-  diamondBadgeText:  { fontSize: 11, fontWeight: '700', fontFamily: F.bold, color: '#fff' },
+  diamondBadgeText:  { fontSize: 10.5, fontWeight: '700', fontFamily: F.bold, color: '#fff' },
 
-  scopeGrid:         { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  scopeBtn:          { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 10, borderRadius: 99, borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.card },
-  scopeBtnActive:    { backgroundColor: colors.primary, borderColor: colors.primary },
-  scopeBtnText:      { fontSize: 14, fontWeight: '600', fontFamily: F.semibold, color: colors.fg2 },
-  scopeBtnTextActive:{ color: '#fff' },
+  scopeGrid:  { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  scopeBtn:   { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 10, borderRadius: 99, borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)', backgroundColor: 'rgba(255,255,255,0.08)' },
+  scopeBtnActive: { backgroundColor: '#FF4D6D', borderColor: '#FF4D6D' },
+  scopeBtnText:   { fontSize: 13.5, fontWeight: '600', fontFamily: F.semibold, color: '#fff' },
 
-  inputGroup:        { borderWidth: 1.5, borderColor: colors.border, borderRadius: 16, backgroundColor: colors.card, overflow: 'hidden' },
-  inputGroupLocked:  { opacity: 0.6 },
-  textInput:         { paddingHorizontal: 16, paddingVertical: 13, fontSize: 15, fontFamily: F.regular, color: colors.fg1, backgroundColor: 'transparent' },
-  inputDivider:      { height: 1, backgroundColor: colors.border, marginHorizontal: 16 },
-  lockBanner:        { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 16, paddingVertical: 10, borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.bg },
-  lockBannerText:    { fontSize: 12, fontFamily: F.regular, color: colors.fg3, flex: 1 },
+  inputGroup:       { borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)', borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.06)', overflow: 'hidden' },
+  inputGroupLocked: { opacity: 0.55 },
+  textInput:        { paddingHorizontal: 16, paddingVertical: 13, fontSize: 14.5, fontFamily: F.regular, color: '#fff' },
+  inputDivider:     { height: 1, backgroundColor: 'rgba(255,255,255,0.1)', marginHorizontal: 16 },
+  lockBanner:       { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 16, paddingVertical: 10, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.1)' },
+  lockBannerText:   { fontSize: 11.5, fontFamily: F.regular, color: 'rgba(255,255,255,0.5)', flex: 1 },
 
-  switchRow:         { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 20, paddingVertical: 16, borderTopWidth: 1, borderTopColor: colors.border },
-  switchLabel:       { fontSize: 15, fontWeight: '600', fontFamily: F.semibold, color: colors.fg1, marginBottom: 2 },
-  switchSub:         { fontSize: 12, fontFamily: F.regular, color: colors.fg3 },
+  switchRow:  { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 20, paddingVertical: 16, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.1)' },
+  switchLabel:{ fontSize: 14.5, fontWeight: '600', fontFamily: F.semibold, color: '#fff', marginBottom: 2 },
+  switchSub:  { fontSize: 11.5, fontFamily: F.regular, color: 'rgba(255,255,255,0.5)' },
 
-  modalFooter:       { padding: 20, paddingTop: 16, borderTopWidth: 1, borderTopColor: colors.border },
-  applyBtn:          { backgroundColor: colors.primary, borderRadius: 14, paddingVertical: 16, alignItems: 'center' },
-  applyBtnText:      { fontSize: 16, fontWeight: '700', fontFamily: F.bold, color: '#fff' },
+  applyBtn:      { backgroundColor: colors.primary, borderRadius: 14, paddingVertical: 15, alignItems: 'center' },
+  applyBtnText:  { fontSize: 15, fontWeight: '700', fontFamily: F.bold, color: '#fff' },
 
-  // Likes info modal
-  liTierRow:       { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 16 },
-  liTierIcon:      { fontSize: 28 },
-  liTierLabel:     { fontSize: 16, fontWeight: '700', fontFamily: F.bold },
-  liTierSub:       { fontSize: 13, fontFamily: F.regular, color: colors.fg3, marginTop: 2 },
+  liTierRow:   { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 16 },
+  liTierIcon:  { fontSize: 28 },
+  liTierLabel: { fontSize: 16, fontWeight: '700', fontFamily: F.bold },
+  liTierSub:   { fontSize: 12.5, fontFamily: F.regular, color: 'rgba(255,255,255,0.55)', marginTop: 2 },
 
-  liProgressCard:  { backgroundColor: colors.card, borderRadius: 16, padding: 16, borderWidth: 1, borderColor: colors.border, marginBottom: 14 },
+  liProgressCard:  { backgroundColor: 'rgba(255,255,255,0.07)', borderRadius: 16, padding: 16, borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)', marginBottom: 14 },
   liProgressTop:   { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
-  liProgressLabel: { fontSize: 13, fontFamily: F.medium, color: colors.fg2 },
-  liProgressCount: { fontSize: 20, fontWeight: '700', fontFamily: F.bold },
-  liTrack:         { height: 8, backgroundColor: colors.border, borderRadius: 99, overflow: 'hidden', marginBottom: 10 },
+  liProgressLabel: { fontSize: 13, fontFamily: F.medium, color: 'rgba(255,255,255,0.7)' },
+  liProgressCount: { fontSize: 19, fontWeight: '700', fontFamily: F.bold },
+  liTrack:         { height: 8, backgroundColor: 'rgba(255,255,255,0.12)', borderRadius: 99, overflow: 'hidden', marginBottom: 10 },
   liFill:          { height: 8, borderRadius: 99 },
   liInfiniteRow:   { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 10 },
-  liInfiniteText:  { fontSize: 15, fontWeight: '700', fontFamily: F.bold },
-  liReset:         { fontSize: 11, fontFamily: F.regular, color: colors.fg3 },
+  liInfiniteText:  { fontSize: 14, fontWeight: '700', fontFamily: F.bold },
+  liReset:         { fontSize: 10.5, fontFamily: F.regular, color: 'rgba(255,255,255,0.4)' },
 
-  liUpgradeCard:   { backgroundColor: colors.primaryLight, borderRadius: 14, padding: 14, borderWidth: 1, borderColor: `${colors.primary}30`, marginBottom: 14 },
-  liUpgradeTitle:  { fontSize: 14, fontWeight: '700', fontFamily: F.bold, color: colors.primaryDark, marginBottom: 4 },
-  liUpgradeSub:    { fontSize: 13, fontFamily: F.regular, color: colors.primaryDark, lineHeight: 18, opacity: 0.8 },
+  liUpgradeCard:  { backgroundColor: 'rgba(255,122,89,0.15)', borderRadius: 14, padding: 14, borderWidth: 1, borderColor: 'rgba(255,122,89,0.3)', marginBottom: 14 },
+  liUpgradeTitle: { fontSize: 13.5, fontWeight: '700', fontFamily: F.bold, color: '#fff', marginBottom: 4 },
+  liUpgradeSub:   { fontSize: 12.5, fontFamily: F.regular, color: 'rgba(255,255,255,0.75)', lineHeight: 18 },
 
-  liDevReset:      { alignSelf: 'center', paddingVertical: 8 },
-  liDevResetText:  { fontSize: 12, fontFamily: F.regular, color: colors.fg3 },
+  devReset:     { alignSelf: 'center', paddingVertical: 8 },
+  devResetText: { fontSize: 12, fontFamily: F.regular, color: 'rgba(255,255,255,0.5)' },
 })

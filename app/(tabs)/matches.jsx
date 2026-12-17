@@ -5,12 +5,14 @@ import {
   TouchableOpacity, ActivityIndicator,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { LinearGradient } from 'expo-linear-gradient'
 import { Ionicons } from '@expo/vector-icons'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { api } from '../../src/api'
-import { colors, CARD_GRADIENT } from '../../src/colors'
 import { F } from '../../src/fonts'
+
+// Fixed warm coral->rose tones — same palette as Discover/Likes, not per-seed hue.
+const TONES = ['#FF7A59', '#FF4D6D', '#E8395A', '#C22A48', '#FF9C7A', '#D6425B']
+function cardTone(i) { return TONES[i % TONES.length] }
 
 function timeAgo(ts) {
   if (!ts) return ''
@@ -49,17 +51,15 @@ export default function Matches() {
 
   if (loading) return (
     <SafeAreaView style={s.center}>
-      <ActivityIndicator size="large" color={colors.primary} />
+      <ActivityIndicator size="large" color="#fff" />
     </SafeAreaView>
   )
 
   if (matches.length === 0) return (
     <SafeAreaView style={s.center}>
-      <View style={s.emptyCard}>
-        <Text style={s.emptyEmoji}>💕</Text>
-        <Text style={s.emptyHead}>No matches yet</Text>
-        <Text style={s.emptyBody}>Keep swiping — your first match is close!</Text>
-      </View>
+      <View style={s.emptyIconWrap}><Ionicons name="heart-outline" size={28} color="#FF7A9E" /></View>
+      <Text style={s.emptyHead}>No matches yet</Text>
+      <Text style={s.emptyBody}>Keep swiping — your first match is close!</Text>
     </SafeAreaView>
   )
 
@@ -67,7 +67,7 @@ export default function Matches() {
   const conversations = matches.filter(m =>  m.last_message)
 
   return (
-    <SafeAreaView style={s.root}>
+    <SafeAreaView style={s.root} edges={['top']}>
       <FlatList
         data={conversations}
         keyExtractor={m => m.user_id}
@@ -75,7 +75,6 @@ export default function Matches() {
         showsVerticalScrollIndicator={false}
         ListHeaderComponent={
           <>
-            {/* New Matches */}
             {newMatches.length > 0 && (
               <View style={s.newSection}>
                 <Text style={s.sectionLabel}>New Matches</Text>
@@ -84,14 +83,13 @@ export default function Matches() {
                   showsHorizontalScrollIndicator={false}
                   contentContainerStyle={s.newRow}
                 >
-                  {newMatches.map(m => (
+                  {newMatches.map((m, i) => (
                     <TouchableOpacity
                       key={m.user_id}
-                      style={s.newCard}
+                      style={[s.newCard, { backgroundColor: cardTone(i) }]}
                       activeOpacity={0.85}
                       onPress={() => router.push(`/users/${m.user_id}`)}
                     >
-                      <LinearGradient colors={CARD_GRADIENT} style={StyleSheet.absoluteFill} />
                       <Text style={s.newAvatarInitial}>{(m.name || '?')[0]}</Text>
                       <View style={s.newCardOverlay}>
                         <Text style={s.newName} numberOfLines={1}>{m.name.split(' ')[0]}</Text>
@@ -101,14 +99,12 @@ export default function Matches() {
                 </ScrollView>
               </View>
             )}
-
-            {/* Messages label */}
             {conversations.length > 0 && (
               <Text style={s.sectionLabel}>Messages</Text>
             )}
           </>
         }
-        renderItem={({ item }) => {
+        renderItem={({ item, index }) => {
           const lastSeenMs = seenMap[item.user_id] ?? 0
           const lastMsgMs  = item.last_message_at ? item.last_message_at * 1000 : 0
           const isUnread   = lastMsgMs > lastSeenMs
@@ -118,9 +114,9 @@ export default function Matches() {
               activeOpacity={0.7}
               onPress={() => router.push(`/chat?id=${item.user_id}&name=${encodeURIComponent(item.name)}&seed=${item.avatar_seed}`)}
             >
-              <LinearGradient colors={CARD_GRADIENT} style={s.avatar}>
+              <View style={[s.avatar, { backgroundColor: cardTone(index + 2) }]}>
                 <Text style={s.avatarInitial}>{(item.name || '?')[0]}</Text>
-              </LinearGradient>
+              </View>
               <View style={s.rowInfo}>
                 <View style={s.rowTop}>
                   <Text style={[s.rowName, isUnread && s.rowNameUnread]} numberOfLines={1}>
@@ -132,16 +128,15 @@ export default function Matches() {
               </View>
               {isUnread
                 ? <View style={s.unreadDot} />
-                : <Ionicons name="chevron-forward" size={16} color={colors.fg3} style={{ marginLeft: 6 }} />
+                : <Ionicons name="chevron-forward" size={16} color="rgba(255,255,255,0.35)" style={{ marginLeft: 6 }} />
               }
             </TouchableOpacity>
           )
         }}
-        ItemSeparatorComponent={() => <View style={s.separator} />}
         ListEmptyComponent={
           conversations.length === 0 && newMatches.length > 0 ? (
             <View style={s.noConvos}>
-              <Text style={s.noConvosEmoji}>👋</Text>
+              <Ionicons name="hand-right-outline" size={22} color="rgba(255,255,255,0.5)" style={{ marginBottom: 8 }} />
               <Text style={s.noConvosText}>Say hello to your matches!</Text>
             </View>
           ) : null
@@ -152,49 +147,36 @@ export default function Matches() {
 }
 
 const s = StyleSheet.create({
-  root:   { flex: 1, backgroundColor: colors.bg },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, backgroundColor: colors.bg },
+  root:   { flex: 1, backgroundColor: '#0D1B2A' },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, backgroundColor: '#0D1B2A' },
 
-  // Empty state
-  emptyCard: { backgroundColor: colors.card, borderRadius: 20, padding: 32, alignItems: 'center', borderWidth: 1, borderColor: colors.border, width: '100%' },
-  emptyEmoji:{ fontSize: 52, marginBottom: 14 },
-  emptyHead: { fontSize: 20, fontWeight: '700', fontFamily: F.bold, color: colors.fg1, marginBottom: 6 },
-  emptyBody: { fontSize: 14, fontFamily: F.regular, color: colors.fg3, textAlign: 'center', lineHeight: 20 },
+  emptyIconWrap: { width: 64, height: 64, borderRadius: 32, backgroundColor: 'rgba(255,255,255,0.06)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', alignItems: 'center', justifyContent: 'center', marginBottom: 18 },
+  emptyHead: { fontSize: 20, fontWeight: '700', fontFamily: F.bold, color: '#fff', marginBottom: 6 },
+  emptyBody: { fontSize: 14, fontFamily: F.regular, color: 'rgba(255,255,255,0.5)', textAlign: 'center', lineHeight: 20 },
 
-  // Header
-  header:     { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, paddingTop: 20, paddingBottom: 12, gap: 10 },
-  title:      { fontSize: 26, fontWeight: '800', fontFamily: F.extrabold, color: colors.fg1, flex: 1 },
-  countBadge: { backgroundColor: colors.primary, borderRadius: 99, paddingHorizontal: 9, paddingVertical: 3, minWidth: 26, alignItems: 'center' },
-  countText:  { fontSize: 12, fontWeight: '700', fontFamily: F.bold, color: '#fff' },
+  sectionLabel: { fontSize: 11.5, fontWeight: '700', fontFamily: F.bold, color: 'rgba(255,255,255,0.5)', textTransform: 'uppercase', letterSpacing: 0.7, paddingHorizontal: 20, marginBottom: 12, marginTop: 20 },
 
-  // Section label
-  sectionLabel: { fontSize: 11, fontWeight: '700', fontFamily: F.bold, color: colors.primary, textTransform: 'uppercase', letterSpacing: 0.8, paddingHorizontal: 20, marginBottom: 12 },
-
-  // New matches
-  newSection:      { marginBottom: 20 },
+  newSection:      { marginBottom: 4 },
   newRow:          { paddingHorizontal: 16, gap: 10 },
-  newCard:         { width: 100, height: 138, borderRadius: 14, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', shadowColor: '#000', shadowOpacity: 0.12, shadowRadius: 8, elevation: 4 },
+  newCard:         { width: 100, height: 138, borderRadius: 16, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)' },
   newAvatarInitial:{ fontSize: 38, fontWeight: '800', fontFamily: F.extrabold, color: '#fff' },
-  newCardOverlay:  { position: 'absolute', bottom: 0, left: 0, right: 0, paddingVertical: 7, paddingHorizontal: 6, backgroundColor: 'rgba(0,0,0,0.38)' },
+  newCardOverlay:  { position: 'absolute', bottom: 0, left: 0, right: 0, paddingVertical: 8, paddingHorizontal: 6, backgroundColor: 'rgba(13,27,42,0.55)' },
   newName:         { fontSize: 12, fontWeight: '700', fontFamily: F.bold, color: '#fff', textAlign: 'center' },
 
-  // Conversation list
-  listContent: { paddingBottom: 32 },
-  row:         { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, paddingVertical: 13, backgroundColor: colors.bg },
-  avatar:      { width: 56, height: 56, borderRadius: 12, alignItems: 'center', justifyContent: 'center', marginRight: 14 },
+  listContent: { paddingBottom: 100 },
+  row:         { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, paddingVertical: 13 },
+  avatar:      { width: 56, height: 56, borderRadius: 14, alignItems: 'center', justifyContent: 'center', marginRight: 14 },
   avatarInitial: { fontSize: 22, fontWeight: '700', fontFamily: F.bold, color: '#fff' },
   rowInfo:     { flex: 1, minWidth: 0 },
   rowTop:      { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 3 },
-  rowName:        { fontSize: 15, fontWeight: '600', fontFamily: F.semibold, color: colors.fg1, flex: 1, marginRight: 8 },
-  rowNameUnread:  { fontFamily: F.bold, fontWeight: '700', color: colors.fg1 },
-  time:           { fontSize: 12, fontFamily: F.regular, color: colors.fg3 },
-  timeUnread:     { fontFamily: F.semibold, color: colors.primary },
-  lastMsg:        { fontSize: 14, fontFamily: F.regular, color: colors.fg3 },
-  lastMsgUnread:  { color: colors.fg2 },
-  unreadDot:      { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.primary, marginLeft: 8 },
-  separator:      { height: 1, backgroundColor: colors.border, marginLeft: 90 },
+  rowName:        { fontSize: 15, fontWeight: '600', fontFamily: F.semibold, color: '#fff', flex: 1, marginRight: 8 },
+  rowNameUnread:  { fontFamily: F.bold, fontWeight: '700' },
+  time:           { fontSize: 12, fontFamily: F.regular, color: 'rgba(255,255,255,0.45)' },
+  timeUnread:     { fontFamily: F.semibold, color: '#FF7A9E' },
+  lastMsg:        { fontSize: 14, fontFamily: F.regular, color: 'rgba(255,255,255,0.45)' },
+  lastMsgUnread:  { color: 'rgba(255,255,255,0.85)' },
+  unreadDot:      { width: 9, height: 9, borderRadius: 5, backgroundColor: '#FF4D6D', shadowColor: '#FF4D6D', shadowOpacity: 0.7, shadowRadius: 6, marginLeft: 8 },
 
   noConvos:      { alignItems: 'center', paddingVertical: 36 },
-  noConvosEmoji: { fontSize: 32, marginBottom: 10 },
-  noConvosText:  { fontSize: 15, fontFamily: F.medium, color: colors.fg3 },
+  noConvosText:  { fontSize: 15, fontFamily: F.medium, color: 'rgba(255,255,255,0.5)' },
 })

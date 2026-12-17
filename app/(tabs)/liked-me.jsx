@@ -4,18 +4,19 @@ import {
   FlatList, ActivityIndicator, useWindowDimensions, Alert,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { LinearGradient } from 'expo-linear-gradient'
 import { useRouter, useFocusEffect } from 'expo-router'
+import { Ionicons } from '@expo/vector-icons'
+import { LinearGradient } from 'expo-linear-gradient'
+import { BlurView } from 'expo-blur'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { api } from '../../src/api'
-import { colors, CARD_GRADIENT } from '../../src/colors'
 import { F } from '../../src/fonts'
 
-// ─── Card for "Liked Me" tab ────────────────────────────────────────────────
+const TONES = ['#FF7A59', '#FF4D6D', '#E8395A', '#C22A48', '#FF9C7A', '#D6425B']
+function cardTone(i) { return TONES[i % TONES.length] }
 
-function LikedMeCard({ item, cardWidth, canSeeLikes, onLike, onPass }) {
+function LikedMeCard({ item, index, cardWidth, canSeeLikes, onLike, onPass }) {
   const router = useRouter()
-
   function handleTap() {
     if (!canSeeLikes) {
       Alert.alert('Platinum Required', 'Upgrade to Platinum or Diamond to see who liked you!')
@@ -23,89 +24,81 @@ function LikedMeCard({ item, cardWidth, canSeeLikes, onLike, onPass }) {
     }
     router.push(`/users/${item.user_id}?fromLikedMe=true`)
   }
-
   return (
     <TouchableOpacity style={[s.card, { width: cardWidth }]} activeOpacity={0.9} onPress={handleTap}>
-      <LinearGradient colors={CARD_GRADIENT} style={s.cardBg}>
+      <View style={[s.cardBg, { backgroundColor: cardTone(index) }]}>
         {canSeeLikes ? (
           <Text style={s.avatarInitial}>{(item.name || '?')[0]}</Text>
         ) : (
           <>
-            <View style={s.blurOverlay} />
-            <Text style={s.questionMark}>?</Text>
+            <Text style={[s.avatarInitial, { opacity: 0.5 }]}>{(item.name || '?')[0]}</Text>
+            {/* Real blur — BlurView over the tinted card, not just a dim overlay */}
+            <BlurView intensity={55} tint="dark" style={StyleSheet.absoluteFillObject} />
+            <View style={s.lockedFill}><Ionicons name="lock-closed" size={26} color="rgba(255,255,255,0.7)" /></View>
           </>
         )}
-      </LinearGradient>
+      </View>
 
       {item.their_action === 'super_like' && (
-        <View style={s.superBadge}><Text style={s.superStar}>⭐</Text></View>
+        <View style={s.superBadge}><Ionicons name="star" size={13} color="#0D1B2A" /></View>
       )}
 
       {canSeeLikes ? (
         <View style={s.infoOverlay}>
           <Text style={s.realName} numberOfLines={1}>{item.name}{item.age ? `, ${item.age}` : ''}</Text>
-          {item.city ? <Text style={s.realCity} numberOfLines={1}>📍 {item.city}</Text> : null}
+          {item.city ? (
+            <View style={s.cityRow}><Ionicons name="location" size={10} color="rgba(255,255,255,0.85)" /><Text style={s.realCity} numberOfLines={1}> {item.city}</Text></View>
+          ) : null}
           <View style={s.actionRow}>
-            <TouchableOpacity style={s.passBtn} onPress={e => { e.stopPropagation?.(); onPass(item) }}>
-              <Text style={s.passBtnText}>✕</Text>
+            <TouchableOpacity onPress={e => { e.stopPropagation?.(); onPass(item) }} activeOpacity={0.8}>
+              <BlurView intensity={40} tint="dark" style={s.glassBtn}><Ionicons name="close" size={16} color="#fff" /></BlurView>
             </TouchableOpacity>
-            <TouchableOpacity style={s.likeBtn} onPress={e => { e.stopPropagation?.(); onLike(item) }}>
-              <Text style={s.likeBtnText}>♥</Text>
+            <TouchableOpacity onPress={e => { e.stopPropagation?.(); onLike(item) }} activeOpacity={0.8}>
+              <LinearGradient colors={['#FF7A59', '#FF4D6D']} style={s.glassBtn}><Ionicons name="heart" size={16} color="#fff" /></LinearGradient>
             </TouchableOpacity>
           </View>
         </View>
       ) : (
-        <View style={s.lockedOverlay}>
+        <View style={s.infoOverlay}>
           <Text style={s.blurredName}>••••••</Text>
-          <Text style={s.blurredCity}>•••, •••</Text>
-          <Text style={s.heartIcon}>{item.their_action === 'super_like' ? '⭐' : '❤️'}</Text>
+          <View style={s.cityRow}><Ionicons name={item.their_action === 'super_like' ? 'star' : 'heart'} size={11} color="rgba(255,255,255,0.6)" /><Text style={s.blurredCity}> •••, •••</Text></View>
         </View>
       )}
     </TouchableOpacity>
   )
 }
 
-// ─── Card for "I Liked" tab ─────────────────────────────────────────────────
-
-function ILikedCard({ item, cardWidth }) {
+function ILikedCard({ item, index, cardWidth }) {
   const router = useRouter()
   return (
-    <TouchableOpacity
-      style={[s.card, { width: cardWidth }]}
-      activeOpacity={0.9}
-      onPress={() => router.push(`/users/${item.user_id}`)}
-    >
-      <LinearGradient colors={CARD_GRADIENT} style={s.cardBg}>
+    <TouchableOpacity style={[s.card, { width: cardWidth }]} activeOpacity={0.9} onPress={() => router.push(`/users/${item.user_id}`)}>
+      <View style={[s.cardBg, { backgroundColor: cardTone(index + 3) }]}>
         <Text style={s.avatarInitial}>{(item.name || '?')[0]}</Text>
-      </LinearGradient>
-
+      </View>
       {!!item.matched && (
-        <View style={[s.superBadge, { backgroundColor: colors.primary }]}>
-          <Text style={{ fontSize: 12 }}>💕</Text>
-        </View>
+        <View style={s.matchedBadge}><Ionicons name="heart" size={12} color="#fff" /></View>
       )}
-
       <View style={s.infoOverlay}>
         <Text style={s.realName} numberOfLines={1}>{item.name}{item.age ? `, ${item.age}` : ''}</Text>
-        {item.city ? <Text style={s.realCity} numberOfLines={1}>📍 {item.city}</Text> : null}
+        {item.city ? (
+          <View style={s.cityRow}><Ionicons name="location" size={10} color="rgba(255,255,255,0.85)" /><Text style={s.realCity} numberOfLines={1}> {item.city}</Text></View>
+        ) : null}
         {!!item.matched && (
-          <Text style={s.matchedTag}>Matched ✓</Text>
+          <View style={s.matchedTagRow}><Ionicons name="checkmark-circle" size={12} color="#7BE0A0" /><Text style={s.matchedTag}> Matched</Text></View>
         )}
       </View>
     </TouchableOpacity>
   )
 }
 
-// ─── Main screen ─────────────────────────────────────────────────────────────
-
 export default function LikedMe() {
-  const [activeTab, setActiveTab]   = useState('liked-me')
-  const [likers, setLikers]         = useState([])
-  const [sentLikes, setSentLikes]   = useState([])
-  const [loading, setLoading]       = useState(true)
+  const [activeTab, setActiveTab]     = useState('liked-me')
+  const [likers, setLikers]           = useState([])
+  const [sentLikes, setSentLikes]     = useState([])
+  const [loading, setLoading]         = useState(true)
   const [loadingSent, setLoadingSent] = useState(false)
-  const [tier, setTier]             = useState('free')
-  const [toast, setToast]           = useState('')
+  const [tier, setTier]               = useState('free')
+  const [toast, setToast]             = useState('')
   const { width } = useWindowDimensions()
 
   const canSeeLikes = ['platinum', 'diamond'].includes(tier)
@@ -115,10 +108,7 @@ export default function LikedMe() {
 
   const load = useCallback(() => {
     setLoading(true)
-    api.likedMe()
-      .then(setLikers)
-      .catch(() => {})
-      .finally(() => setLoading(false))
+    api.likedMe().then(setLikers).catch(() => {}).finally(() => setLoading(false))
   }, [])
 
   useFocusEffect(useCallback(() => {
@@ -129,78 +119,45 @@ export default function LikedMe() {
   useEffect(() => {
     if (activeTab === 'i-liked') {
       setLoadingSent(true)
-      api.iLiked()
-        .then(setSentLikes)
-        .catch(() => setSentLikes([]))
-        .finally(() => setLoadingSent(false))
+      api.iLiked().then(setSentLikes).catch(() => setSentLikes([])).finally(() => setLoadingSent(false))
     }
   }, [activeTab])
 
-  function showToast(msg) {
-    setToast(msg)
-    setTimeout(() => setToast(''), 2500)
-  }
+  function showToast(msg) { setToast(msg); setTimeout(() => setToast(''), 2500) }
 
   async function handleLike(item) {
     setLikers(prev => prev.filter(l => l.user_id !== item.user_id))
     try {
       const res = await api.like(item.user_id)
-      if (res.matched) showToast(`It's a match with ${item.name}! 💕`)
-      else showToast(`Liked ${item.name} ♥`)
-    } catch {
-      setLikers(prev => [...prev, item])
-    }
+      showToast(res.matched ? `It's a match with ${item.name}!` : `Liked ${item.name}`)
+    } catch { setLikers(prev => [...prev, item]) }
   }
-
   async function handlePass(item) {
     setLikers(prev => prev.filter(l => l.user_id !== item.user_id))
-    try { await api.pass(item.user_id) } catch {
-      setLikers(prev => [...prev, item])
-    }
+    try { await api.pass(item.user_id) } catch { setLikers(prev => [...prev, item]) }
   }
 
   const TIER_LABEL = { gold: 'Gold', platinum: 'Platinum', diamond: 'Diamond' }
 
-  // ─── Shared tab bar ───────────────────────────────────────────────────────
-
   const TabBar = (
     <View style={s.tabBar}>
-      <TouchableOpacity
-        style={[s.tabBtn, activeTab === 'liked-me' && s.tabBtnActive]}
-        onPress={() => setActiveTab('liked-me')}
-      >
-        <Text style={[s.tabBtnText, activeTab === 'liked-me' && s.tabBtnTextActive]}>
-          Liked Me {likers.length > 0 ? `(${likers.length})` : ''}
-        </Text>
+      <TouchableOpacity style={[s.tabBtn, activeTab === 'liked-me' && s.tabBtnActive]} onPress={() => setActiveTab('liked-me')}>
+        <Text style={[s.tabBtnText, activeTab === 'liked-me' && s.tabBtnTextActive]}>Liked Me {likers.length > 0 ? `(${likers.length})` : ''}</Text>
       </TouchableOpacity>
-      <TouchableOpacity
-        style={[s.tabBtn, activeTab === 'i-liked' && s.tabBtnActive]}
-        onPress={() => setActiveTab('i-liked')}
-      >
-        <Text style={[s.tabBtnText, activeTab === 'i-liked' && s.tabBtnTextActive]}>
-          Likes Sent{sentLikes.length > 0 ? ` (${sentLikes.length})` : ''}
-        </Text>
+      <TouchableOpacity style={[s.tabBtn, activeTab === 'i-liked' && s.tabBtnActive]} onPress={() => setActiveTab('i-liked')}>
+        <Text style={[s.tabBtnText, activeTab === 'i-liked' && s.tabBtnTextActive]}>Likes Sent{sentLikes.length > 0 ? ` (${sentLikes.length})` : ''}</Text>
       </TouchableOpacity>
     </View>
   )
 
-  // ─── "Liked Me" tab ───────────────────────────────────────────────────────
-
   if (activeTab === 'liked-me') {
-    if (loading) return (
-      <SafeAreaView style={s.root}>
-        {TabBar}
-        <View style={s.centerFlex}>
-          <ActivityIndicator size="large" color={colors.primary} />
-        </View>
-      </SafeAreaView>
-    )
+    if (loading) return <SafeAreaView style={s.root}>{TabBar}<View style={s.centerFlex}><ActivityIndicator size="large" color="#fff" /></View></SafeAreaView>
 
     if (likers.length === 0) return (
       <SafeAreaView style={s.root}>
         {TabBar}
         <View style={s.centerFlex}>
-          <Text style={s.emptyEmoji}>💛</Text>
+          <View style={s.emptyIconWrap}><Ionicons name="heart-outline" size={28} color="#FF7A9E" /></View>
           <Text style={s.emptyHead}>No likes yet</Text>
           <Text style={s.emptyBody}>Keep swiping to get noticed!</Text>
         </View>
@@ -222,52 +179,38 @@ export default function LikedMe() {
             <View style={s.headerSection}>
               {canSeeLikes ? (
                 <View style={[s.banner, s.bannerUnlocked]}>
-                  <Text style={s.bannerIcon}>🔓</Text>
-                  <Text style={[s.bannerText, { color: colors.emerald }]}>
-                    {TIER_LABEL[tier] || 'Premium'} active — all profiles visible
-                  </Text>
+                  <View style={[s.bannerIconWrap, { backgroundColor: 'rgba(123,224,160,0.22)' }]}><Ionicons name="lock-open" size={18} color="#7BE0A0" /></View>
+                  <Text style={[s.bannerText, { color: '#7BE0A0', fontWeight: '700' }]}>{TIER_LABEL[tier] || 'Premium'} active — all profiles visible</Text>
                 </View>
               ) : (
                 <View style={s.banner}>
-                  <Text style={s.bannerIcon}>🔒</Text>
+                  <Ionicons name="lock-closed" size={18} color="rgba(255,255,255,0.6)" />
                   <Text style={s.bannerText}>Upgrade to Platinum or Diamond to see who liked you</Text>
-                  <TouchableOpacity style={s.upgradeBtn}>
-                    <Text style={s.upgradeBtnText}>Upgrade ⚡</Text>
+                  <TouchableOpacity activeOpacity={0.85}>
+                    <LinearGradient colors={['#FF7A59', '#FF4D6D']} style={s.upgradeBtn}>
+                      <Ionicons name="flash" size={12} color="#fff" style={{ marginRight: 4 }} />
+                      <Text style={s.upgradeBtnText}>Upgrade</Text>
+                    </LinearGradient>
                   </TouchableOpacity>
                 </View>
               )}
             </View>
           }
-          renderItem={({ item }) => (
-            <LikedMeCard
-              item={item}
-              cardWidth={cardWidth}
-              canSeeLikes={canSeeLikes}
-              onLike={handleLike}
-              onPass={handlePass}
-            />
+          renderItem={({ item, index }) => (
+            <LikedMeCard item={item} index={index} cardWidth={cardWidth} canSeeLikes={canSeeLikes} onLike={handleLike} onPass={handlePass} />
           )}
         />
       </SafeAreaView>
     )
   }
 
-  // ─── "I Liked" tab ────────────────────────────────────────────────────────
-
-  if (loadingSent) return (
-    <SafeAreaView style={s.root}>
-      {TabBar}
-      <View style={s.centerFlex}>
-        <ActivityIndicator size="large" color={colors.primary} />
-      </View>
-    </SafeAreaView>
-  )
+  if (loadingSent) return <SafeAreaView style={s.root}>{TabBar}<View style={s.centerFlex}><ActivityIndicator size="large" color="#fff" /></View></SafeAreaView>
 
   if (sentLikes.length === 0) return (
     <SafeAreaView style={s.root}>
       {TabBar}
       <View style={s.centerFlex}>
-        <Text style={s.emptyEmoji}>💌</Text>
+        <View style={s.emptyIconWrap}><Ionicons name="paper-plane-outline" size={26} color="#FF7A9E" /></View>
         <Text style={s.emptyHead}>No sent likes yet</Text>
         <Text style={s.emptyBody}>Start swiping to see your likes here.</Text>
       </View>
@@ -285,68 +228,58 @@ export default function LikedMe() {
         contentContainerStyle={s.listContent}
         columnWrapperStyle={{ gap: GAP }}
         ItemSeparatorComponent={() => <View style={{ height: GAP }} />}
-        ListHeaderComponent={
-          <View style={s.headerSection} />
-        }
-        renderItem={({ item }) => (
-          <ILikedCard item={item} cardWidth={cardWidth} />
-        )}
+        ListHeaderComponent={<View style={s.headerSection} />}
+        renderItem={({ item, index }) => <ILikedCard item={item} index={index} cardWidth={cardWidth} />}
       />
     </SafeAreaView>
   )
 }
 
 const s = StyleSheet.create({
-  root:       { flex: 1, backgroundColor: colors.bg },
+  root:       { flex: 1, backgroundColor: '#0D1B2A' },
   centerFlex: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
 
   toast:     { position: 'absolute', top: 80, alignSelf: 'center', backgroundColor: 'rgba(0,0,0,0.78)', paddingHorizontal: 20, paddingVertical: 10, borderRadius: 20, zIndex: 999 },
   toastText: { color: '#fff', fontWeight: '600', fontSize: 14 },
 
-  // Tab bar
-  tabBar:        { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.card },
+  tabBar:        { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.08)', backgroundColor: 'rgba(255,255,255,0.03)' },
   tabBtn:        { flex: 1, paddingVertical: 13, alignItems: 'center' },
-  tabBtnActive:  { borderBottomWidth: 2.5, borderBottomColor: colors.primary },
-  tabBtnText:    { fontSize: 14, fontWeight: '600', fontFamily: F.semibold, color: colors.fg3 },
-  tabBtnTextActive: { color: colors.primary },
+  tabBtnActive:  { borderBottomWidth: 2.5, borderBottomColor: '#FF7A9E' },
+  tabBtnText:    { fontSize: 14, fontWeight: '600', fontFamily: F.semibold, color: 'rgba(255,255,255,0.5)' },
+  tabBtnTextActive: { color: '#FF7A9E' },
 
   headerSection: { paddingHorizontal: 16, paddingTop: 16, paddingBottom: 4 },
-  subtitle:      { fontSize: 13, fontFamily: F.regular, color: colors.fg3, marginBottom: 12 },
 
-  banner:         { backgroundColor: colors.card, borderRadius: 14, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 16, borderWidth: 1, borderColor: colors.border },
-  bannerUnlocked: { borderColor: colors.emerald },
-  bannerIcon:     { fontSize: 20 },
-  bannerText:     { flex: 1, fontSize: 13, fontFamily: F.medium, color: colors.fg2 },
-  upgradeBtn:     { backgroundColor: colors.primary, borderRadius: 20, paddingHorizontal: 12, paddingVertical: 7 },
+  banner:         { backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: 14, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 16, borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' },
+  bannerUnlocked: { borderColor: 'rgba(123,224,160,0.4)' },
+  bannerIconWrap: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  bannerText:     { flex: 1, fontSize: 13, fontFamily: F.medium, color: 'rgba(255,255,255,0.75)' },
+  upgradeBtn:     { flexDirection: 'row', alignItems: 'center', borderRadius: 20, paddingHorizontal: 12, paddingVertical: 7 },
   upgradeBtnText: { color: '#fff', fontSize: 12, fontWeight: '700', fontFamily: F.bold },
 
-  listContent: { paddingHorizontal: 16, paddingBottom: 32 },
+  listContent: { paddingHorizontal: 16, paddingBottom: 100 },
 
-  card:          { borderRadius: 16, overflow: 'hidden', aspectRatio: 0.72, shadowColor: '#000', shadowOpacity: 0.1, shadowRadius: 8, elevation: 4 },
+  card:          { borderRadius: 16, overflow: 'hidden', aspectRatio: 0.72 },
   cardBg:        { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center' },
-  blurOverlay:   { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(255,255,255,0.62)' },
-  questionMark:  { fontSize: 38, fontWeight: '800', color: 'rgba(0,0,0,0.18)' },
-  avatarInitial: { fontSize: 44, fontWeight: '800', color: '#fff', textShadowColor: 'rgba(0,0,0,0.3)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 3 },
-  superBadge:    { position: 'absolute', top: 10, right: 10, width: 28, height: 28, borderRadius: 14, backgroundColor: '#F59E0B', alignItems: 'center', justifyContent: 'center', zIndex: 2 },
-  superStar:     { fontSize: 14 },
+  lockedFill:    { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.25)' },
+  avatarInitial: { fontSize: 44, fontWeight: '800', fontFamily: F.extrabold, color: '#fff' },
+  superBadge:    { position: 'absolute', top: 10, right: 10, width: 26, height: 26, borderRadius: 13, backgroundColor: '#FFD166', alignItems: 'center', justifyContent: 'center', zIndex: 2 },
 
-  infoOverlay:   { position: 'absolute', bottom: 0, left: 0, right: 0, padding: 10 },
-  realName:      { fontSize: 13, fontWeight: '700', fontFamily: F.bold, color: '#fff', textShadowColor: 'rgba(0,0,0,0.5)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 3, marginBottom: 2 },
-  realCity:      { fontSize: 11, fontFamily: F.regular, color: 'rgba(255,255,255,0.88)', marginBottom: 8, textShadowColor: 'rgba(0,0,0,0.4)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 2 },
-  matchedTag:    { fontSize: 11, fontFamily: F.bold, color: '#fff', fontWeight: '700', marginTop: 2 },
+  infoOverlay:   { position: 'absolute', bottom: 0, left: 0, right: 0, padding: 10, backgroundColor: 'rgba(13,27,42,0.35)' },
+  realName:      { fontSize: 13, fontWeight: '700', fontFamily: F.bold, color: '#fff', marginBottom: 2 },
+  cityRow:       { flexDirection: 'row', alignItems: 'center', marginBottom: 8 },
+  realCity:      { fontSize: 11, fontFamily: F.regular, color: 'rgba(255,255,255,0.85)' },
+  matchedTagRow: { flexDirection: 'row', alignItems: 'center', marginTop: 2 },
+  matchedTag:    { fontSize: 11, fontFamily: F.bold, color: '#7BE0A0', fontWeight: '700' },
+  matchedBadge:  { position: 'absolute', top: 10, right: 10, width: 26, height: 26, borderRadius: 13, backgroundColor: '#FF4D6D', alignItems: 'center', justifyContent: 'center', zIndex: 2 },
 
-  actionRow:   { flexDirection: 'row', gap: 8 },
-  passBtn:     { flex: 1, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.45)' },
-  passBtnText: { color: '#EF4444', fontWeight: '800', fontSize: 16 },
-  likeBtn:     { flex: 1, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primary },
-  likeBtnText: { color: '#fff', fontWeight: '800', fontSize: 16 },
+  actionRow:  { flexDirection: 'row', gap: 8 },
+  glassBtn:   { flex: 1, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
 
-  lockedOverlay: { position: 'absolute', bottom: 0, left: 0, right: 0, padding: 10 },
-  blurredName:   { fontSize: 15, fontWeight: '800', color: '#D1D5DB', letterSpacing: 3 },
-  blurredCity:   { fontSize: 12, color: '#E5E7EB', letterSpacing: 2 },
-  heartIcon:     { fontSize: 13, marginTop: 2 },
+  blurredName: { fontSize: 15, fontWeight: '800', color: 'rgba(255,255,255,0.5)', letterSpacing: 3 },
+  blurredCity: { fontSize: 12, color: 'rgba(255,255,255,0.4)', letterSpacing: 2 },
 
-  emptyEmoji:  { fontSize: 52, marginBottom: 16 },
-  emptyHead:   { fontSize: 20, fontWeight: '700', fontFamily: F.bold, color: colors.fg1, marginBottom: 8 },
-  emptyBody:   { fontSize: 14, fontFamily: F.regular, color: colors.fg3 },
+  emptyIconWrap: { width: 64, height: 64, borderRadius: 32, backgroundColor: 'rgba(255,255,255,0.06)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', alignItems: 'center', justifyContent: 'center', marginBottom: 18 },
+  emptyHead:   { fontSize: 20, fontWeight: '700', fontFamily: F.bold, color: '#fff', marginBottom: 8 },
+  emptyBody:   { fontSize: 14, fontFamily: F.regular, color: 'rgba(255,255,255,0.5)' },
 })
