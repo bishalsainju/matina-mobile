@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 import {
   View, Text, StyleSheet, ScrollView, Image,
   TouchableOpacity, ActivityIndicator, Alert,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { useRouter } from 'expo-router'
+import { useRouter, useFocusEffect } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
 import { LinearGradient } from 'expo-linear-gradient'
 import * as ImagePicker from 'expo-image-picker'
@@ -46,11 +46,11 @@ export default function Profile() {
   const [tier,         setTierState]    = useState('free')
   const [profilePhoto, setProfilePhoto] = useState(null)
 
-  useEffect(() => {
+  useFocusEffect(useCallback(() => {
     loadProfile()
     AsyncStorage.getItem('nh_tier').then(v => setTierState(v || 'free'))
     AsyncStorage.getItem('nh_profile_photo').then(uri => { if (uri) setProfilePhoto(uri) })
-  }, [])
+  }, []))
 
   function loadProfile() {
     setLoading(true)
