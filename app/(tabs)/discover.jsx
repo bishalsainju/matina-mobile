@@ -667,8 +667,8 @@ const s = StyleSheet.create({
 
   sectionLabel:  { fontSize: 11.5, fontWeight: '700', fontFamily: F.bold, color: 'rgba(255,255,255,0.55)', textTransform: 'uppercase', letterSpacing: 0.6, marginBottom: 12 },
   sectionHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 24, marginBottom: 12 },
-  diamondBadge:      { backgroundColor: '#7C3AED', borderRadius: 99, paddingHorizontal: 9, paddingVertical: 3 },
-  diamondBadgeText:  { fontSize: 10.5, fontWeight: '700', fontFamily: F.bold, color: '#fff' },
+  diamondBadge:      { backgroundColor: 'rgba(123,224,239,0.18)', borderWidth: 1, borderColor: '#7BE0EF', borderRadius: 99, paddingHorizontal: 9, paddingVertical: 3 },
+  diamondBadgeText:  { fontSize: 10.5, fontWeight: '700', fontFamily: F.bold, color: '#7BE0EF' },
 
   scopeGrid:  { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   scopeBtn:   { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 10, borderRadius: 99, borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)', backgroundColor: 'rgba(255,255,255,0.08)', overflow: 'hidden' },
