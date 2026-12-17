@@ -35,12 +35,11 @@ function LikedMeCard({ item, index, cardWidth, cardHeight, canSeeLikes, onLike, 
         {canSeeLikes ? (
           <Text style={s.avatarInitial}>{(item.name || '?')[0]}</Text>
         ) : (
-          <>
-            <Text style={[s.avatarInitial, { opacity: 0.5 }]}>{(item.name || '?')[0]}</Text>
-            {/* Real blur — BlurView over the tinted card, not just a dim overlay */}
-            <BlurView intensity={55} tint="dark" style={StyleSheet.absoluteFillObject} />
-            <View style={s.lockedFill}><Ionicons name="lock-closed" size={26} color="rgba(255,255,255,0.7)" /></View>
-          </>
+          <View style={s.lockedFill}>
+            <BlurView intensity={100} tint="dark" style={StyleSheet.absoluteFillObject} />
+            <View style={s.lockedOverlay} />
+            <Ionicons name="lock-closed" size={26} color="rgba(255,255,255,0.7)" />
+          </View>
         )}
       </LinearGradient>
 
@@ -272,7 +271,8 @@ const s = StyleSheet.create({
   listContent: { paddingHorizontal: 16, paddingBottom: 100 },
 
   card:          { overflow: 'hidden', position: 'relative' },
-  lockedFill:    { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.25)' },
+  lockedFill:    { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center', backgroundColor: CARD_GRADIENT[1] },
+  lockedOverlay: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(13,27,42,0.88)' },
   avatarInitial: { fontSize: 44, fontWeight: '800', fontFamily: F.extrabold, color: '#fff' },
   superBadge:    { position: 'absolute', top: 10, right: 10, width: 26, height: 26, backgroundColor: '#FFD166', alignItems: 'center', justifyContent: 'center', zIndex: 2 },
 
