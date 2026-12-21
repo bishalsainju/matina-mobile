@@ -13,6 +13,7 @@ import { api } from '../../src/api'
 import { CARD_GRADIENT } from '../../src/colors'
 import LikeIcon from '../../components/LikeIcon'
 import { GhostBtn, HeartBtn } from '../../components/SwipeButtons'
+import MatchModal from '../../components/MatchModal'
 import { F } from '../../src/fonts'
 
 function LikedMeCard({ item, index, cardWidth, cardHeight, canSeeLikes, onLike, onPass, onLockedTap }) {
@@ -129,6 +130,7 @@ function UpgradeModal({ visible, onClose }) {
 }
 
 export default function LikedMe() {
+  const router = useRouter()
   const [activeTab, setActiveTab]     = useState('liked-me')
   const [likers, setLikers]           = useState([])
   const [sentLikes, setSentLikes]     = useState([])
@@ -137,6 +139,8 @@ export default function LikedMe() {
   const [tier, setTier]               = useState('free')
   const [toast, setToast]             = useState('')
   const [showUpgrade, setShowUpgrade] = useState(false)
+  const [myProfile, setMyProfile]     = useState(null)
+  const [matchedProfile, setMatchedProfile] = useState(null)
   const { width } = useWindowDimensions()
 
   const canSeeLikes = ['platinum', 'diamond'].includes(tier)
@@ -155,6 +159,8 @@ export default function LikedMe() {
     AsyncStorage.getItem('nh_tier').then(v => setTier(v || 'free'))
   }, [load]))
 
+  useEffect(() => { api.me().then(setMyProfile).catch(() => {}) }, [])
+
   useEffect(() => {
     if (activeTab === 'i-liked') {
       setLoadingSent(true)
@@ -168,7 +174,8 @@ export default function LikedMe() {
     setLikers(prev => prev.filter(l => l.user_id !== item.user_id))
     try {
       const res = await api.like(item.user_id)
-      showToast(res.matched ? `It's a match with ${item.name}!` : `Liked ${item.name}`)
+      if (res.matched) setMatchedProfile(item)
+      else showToast(`Liked ${item.name}`)
     } catch { setLikers(prev => [...prev, item]) }
   }
   async function handlePass(item) {
@@ -192,7 +199,7 @@ export default function LikedMe() {
   if (activeTab === 'liked-me') {
     if (loading) return <SafeAreaView style={s.root}>{TabBar}<View style={s.centerFlex}><ActivityIndicator size="large" color="#fff" /></View></SafeAreaView>
 
-    if (likers.length === 0) return (
+    if (likers.length === 0 && !matchedProfile) return (
       <SafeAreaView style={s.root}>
         {TabBar}
         <View style={s.centerFlex}>
@@ -240,6 +247,16 @@ export default function LikedMe() {
           )}
         />
         <UpgradeModal visible={showUpgrade} onClose={() => setShowUpgrade(false)} />
+        <MatchModal
+          myProfile={myProfile}
+          profile={matchedProfile}
+          onDismiss={() => setMatchedProfile(null)}
+          onMessage={() => {
+            const p = matchedProfile
+            setMatchedProfile(null)
+            router.push(`/chat?id=${p.user_id}&name=${encodeURIComponent(p.name)}&seed=${p.avatar_seed}`)
+          }}
+        />
       </SafeAreaView>
     )
   }
