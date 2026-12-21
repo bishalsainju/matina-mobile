@@ -7,7 +7,7 @@ import {
 import { BlurView } from 'expo-blur'
 import { LinearGradient } from 'expo-linear-gradient'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { useFocusEffect } from 'expo-router'
+import { useFocusEffect, useRouter } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
 import DiamondStamp from '../../components/DiamondStamp'
 import LikeIcon from '../../components/LikeIcon'
@@ -38,6 +38,7 @@ const INTENT = {
 }
 
 export default function Discover() {
+  const router = useRouter()
   const [profiles,    setProfiles]    = useState([])
   const [index,       setIndex]       = useState(0)
   const [loading,     setLoading]     = useState(true)
@@ -48,6 +49,8 @@ export default function Discover() {
   const [showLikesInfo, setShowLikesInfo] = useState(false)
   const [photoIndex,  setPhotoIndex]  = useState(0)
   const [tier,        setTier]        = useState('free')
+  const [myProfile,   setMyProfile]   = useState(null)
+  const [matchedProfile, setMatchedProfile] = useState(null)
 
   const [locationScope, setLocationScope] = useState('everywhere')
   const [filterCity,    setFilterCity]    = useState('')
@@ -94,6 +97,8 @@ export default function Discover() {
   useFocusEffect(useCallback(() => {
     AsyncStorage.getItem('nh_tier').then(v => setTier(v || 'free'))
   }, []))
+
+  useEffect(() => { api.me().then(setMyProfile).catch(() => {}) }, [])
 
   async function loadProfiles() {
     setLoading(true)
@@ -215,13 +220,13 @@ export default function Discover() {
       } else if (action === 'super_like') {
         try {
           const res = await api.superLike(profile.user_id)
-          if (res.matched) showToast("It's a match! 💕")
+          if (res.matched) setMatchedProfile(profile)
           else showToast('Super liked! ⭐')
         } catch {}
       } else {
         try {
           const res = await api.like(profile.user_id)
-          if (res.matched) showToast("It's a match! 💕")
+          if (res.matched) setMatchedProfile(profile)
         } catch {}
       }
     })
@@ -537,7 +542,67 @@ export default function Discover() {
           </BlurView>
         </View>
       </Modal>
+
+      <MatchModal
+        myProfile={myProfile}
+        profile={matchedProfile}
+        onDismiss={() => setMatchedProfile(null)}
+        onMessage={() => {
+          const p = matchedProfile
+          setMatchedProfile(null)
+          router.push(`/chat?id=${p.user_id}&name=${encodeURIComponent(p.name)}&seed=${p.avatar_seed}`)
+        }}
+      />
     </View>
+  )
+}
+
+function MatchModal({ myProfile, profile, onDismiss, onMessage }) {
+  const myPhoto  = myProfile?.photos?.[0]
+  const myName   = myProfile?.name || 'You'
+  const theirPhoto = profile?.photos?.[0]
+  const theirName  = profile?.name || ''
+
+  return (
+    <Modal visible={!!profile} transparent animationType="fade" presentationStyle="overFullScreen">
+      <View style={s.matchScrim}>
+        <LinearGradient colors={['#2B0713', '#0D1B2A']} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={StyleSheet.absoluteFill} />
+        <Text style={s.matchTitle}>It's a Match!</Text>
+        <Text style={s.matchSub}>{theirName ? `You and ${theirName} liked each other` : 'You liked each other'}</Text>
+
+        <View style={s.matchAvatarRow}>
+          <View style={[s.matchAvatarWrap, { marginRight: -24, zIndex: 2 }]}>
+            {myPhoto ? (
+              <Image source={{ uri: myPhoto }} style={s.matchAvatarImg} />
+            ) : (
+              <LinearGradient colors={CARD_GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.matchAvatarImg}>
+                <Text style={s.matchAvatarInitial}>{myName[0]}</Text>
+              </LinearGradient>
+            )}
+          </View>
+          <View style={[s.matchAvatarWrap, { marginLeft: -24, zIndex: 1 }]}>
+            {theirPhoto ? (
+              <Image source={{ uri: theirPhoto }} style={s.matchAvatarImg} />
+            ) : (
+              <LinearGradient colors={CARD_GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.matchAvatarImg}>
+                <Text style={s.matchAvatarInitial}>{(theirName || '?')[0]}</Text>
+              </LinearGradient>
+            )}
+          </View>
+        </View>
+
+        <TouchableOpacity activeOpacity={0.85} onPress={onMessage} style={{ width: '100%' }}>
+          <LinearGradient colors={CARD_GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.matchMsgBtn}>
+            <LikeIcon size={18} color="#fff" />
+            <Text style={s.matchMsgBtnText}>Send a Message</Text>
+          </LinearGradient>
+        </TouchableOpacity>
+
+        <TouchableOpacity activeOpacity={0.7} onPress={onDismiss} style={s.matchKeepBtn}>
+          <Text style={s.matchKeepBtnText}>Keep Swiping</Text>
+        </TouchableOpacity>
+      </View>
+    </Modal>
   )
 }
 
@@ -710,4 +775,16 @@ const s = StyleSheet.create({
 
   devReset:     { alignSelf: 'center', paddingVertical: 8 },
   devResetText: { fontSize: 12, fontFamily: F.regular, color: 'rgba(255,255,255,0.5)' },
+
+  matchScrim:        { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 32 },
+  matchTitle:        { fontSize: 34, fontWeight: '800', fontFamily: F.extrabold, color: '#fff', marginBottom: 8, textAlign: 'center' },
+  matchSub:          { fontSize: 15, fontFamily: F.medium, color: 'rgba(255,255,255,0.75)', textAlign: 'center', marginBottom: 36 },
+  matchAvatarRow:    { flexDirection: 'row', marginBottom: 44 },
+  matchAvatarWrap:   { width: 128, height: 128, borderRadius: 64, borderWidth: 3, borderColor: '#0D1B2A', overflow: 'hidden' },
+  matchAvatarImg:    { width: '100%', height: '100%', alignItems: 'center', justifyContent: 'center' },
+  matchAvatarInitial:{ fontSize: 44, fontWeight: '800', fontFamily: F.extrabold, color: '#fff' },
+  matchMsgBtn:       { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 16, width: '100%', borderRadius: 14 },
+  matchMsgBtnText:   { color: '#fff', fontSize: 16, fontWeight: '700', fontFamily: F.bold },
+  matchKeepBtn:      { marginTop: 18, paddingVertical: 8 },
+  matchKeepBtnText:  { color: 'rgba(255,255,255,0.65)', fontSize: 14, fontFamily: F.medium },
 })
