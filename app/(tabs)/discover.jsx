@@ -373,7 +373,7 @@ export default function Discover() {
             </View>
 
             {photoIndex === 0 && profile.city ? (
-              <Text style={s.location} numberOfLines={1}><Ionicons name="location" size={13} color="rgba(255,255,255,0.9)" /> {profile.city}{profile.country ? `, ${profile.country}` : ''}</Text>
+              <Text style={s.location} numberOfLines={1}><Ionicons name="location" size={13} color="rgba(255,255,255,0.9)" /> {profile.city}{profile.country && !profile.city?.includes(profile.country) ? `, ${profile.country}` : ''}</Text>
             ) : null}
 
             {photoIndex === 1 && profile.bio ? (

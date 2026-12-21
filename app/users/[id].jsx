@@ -27,7 +27,9 @@ const INTENT_META = {
 
 function PhotoSlider({ profile }) {
   const [slide, setSlide] = useState(0)
-  const locationLine = [profile.city, profile.state, profile.country].filter(Boolean).join(', ')
+  const locationLine = [profile.city, profile.state, profile.country]
+    .filter((v, i) => v && !(i > 0 && profile.city?.includes(v)))
+    .join(', ')
 
   function handleTap(e) {
     const x = e.nativeEvent.locationX
@@ -138,7 +140,9 @@ export default function UserProfile() {
   )
 
   const intents     = Array.isArray(profile.intent) ? profile.intent : []
-  const locationStr = [profile.city, profile.state, profile.country].filter(Boolean).join(', ')
+  const locationStr = [profile.city, profile.state, profile.country]
+    .filter((v, i) => v && !(i > 0 && profile.city?.includes(v)))
+    .join(', ')
 
   function goToChat() {
     router.push(`/chat?id=${profile.user_id}&name=${encodeURIComponent(profile.name)}&seed=${profile.avatar_seed}`)

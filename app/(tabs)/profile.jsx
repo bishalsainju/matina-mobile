@@ -112,7 +112,9 @@ export default function Profile() {
   )
 
   const intents     = Array.isArray(profile.intent) ? profile.intent : []
-  const locationStr = [profile.city, profile.state, profile.country].filter(Boolean).join(', ')
+  const locationStr = [profile.city, profile.state, profile.country]
+    .filter((v, i) => v && !(i > 0 && profile.city?.includes(v)))
+    .join(', ')
   const completion  = completionPct(profile)
   const firstPhoto  = profile.photos?.[0] || profilePhoto
 
