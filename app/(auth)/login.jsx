@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import {
   View, Text, TextInput, TouchableOpacity, StyleSheet,
-  KeyboardAvoidingView, Platform, ScrollView, Alert, Image,
+  KeyboardAvoidingView, Platform, ScrollView, Alert,
 } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
 import { BlurView } from 'expo-blur'
@@ -11,6 +11,7 @@ import { api } from '../../src/api'
 import { CARD_GRADIENT } from '../../src/colors'
 import { F } from '../../src/fonts'
 import SocialButtons from '../../src/SocialButtons'
+import LikeIcon from '../../components/LikeIcon'
 
 export default function Login() {
   const router = useRouter()
@@ -51,12 +52,12 @@ export default function Login() {
 
   return (
     <View style={s.root}>
-      <LinearGradient colors={CARD_GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+      <LinearGradient colors={['#2B0713', '#0D1B2A']} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={StyleSheet.absoluteFill} />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
         <ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled" bounces={false}>
 
           <View style={s.hero}>
-            <Image source={require('../../assets/logo-mark.png')} style={[s.logoMark, { tintColor: '#fff' }]} />
+            <LikeIcon size={76} gradient style={{ marginBottom: 4 }} />
             <Text style={s.logoText}>Matina</Text>
             <Text style={s.tagline}>— Where Nepali Hearts Meet —</Text>
           </View>
@@ -123,7 +124,6 @@ const s = StyleSheet.create({
     paddingTop: 72, paddingBottom: 40,
     alignItems: 'center', gap: 8,
   },
-  logoMark: { width: 76, height: 76, marginBottom: 4 },
   logoText: { fontSize: 36, fontWeight: '800', fontFamily: F.extrabold, color: '#fff', letterSpacing: 0.5 },
   tagline:  { fontSize: 13, fontFamily: F.regular, color: 'rgba(255,255,255,0.85)', letterSpacing: 0.8 },
 
