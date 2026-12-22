@@ -23,7 +23,7 @@ export default function Register() {
     if (!name || !email || !password) return Alert.alert('Fill in all fields')
     setLoading(true)
     try {
-      const { token } = await api.register({ name, email, password, age: 0 })
+      const { token } = await api.register({ name, email, password, age: 18 })
       await AsyncStorage.setItem('nh_token', token)
       router.replace({ pathname: '/onboarding', params: { name } })
     } catch (e) {
