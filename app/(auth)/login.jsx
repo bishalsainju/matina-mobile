@@ -52,14 +52,16 @@ export default function Login() {
 
   return (
     <View style={s.root}>
-      <LinearGradient colors={['#2B0713', '#0D1B2A']} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={StyleSheet.absoluteFill} />
+      <LinearGradient colors={CARD_GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
         <ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled" bounces={false}>
 
           <View style={s.hero}>
-            <LikeIcon size={76} gradient style={{ marginBottom: 4 }} />
+            <View style={s.logoShadow}>
+              <LikeIcon size={76} gradient />
+            </View>
             <Text style={s.logoText}>Matina</Text>
-            <Text style={s.tagline}>— Where Nepali Hearts Meet —</Text>
+            <Text style={s.tagline}>— A Nepali Dating App —</Text>
           </View>
 
           {/* Glass form card */}
@@ -124,6 +126,7 @@ const s = StyleSheet.create({
     paddingTop: 72, paddingBottom: 40,
     alignItems: 'center', gap: 8,
   },
+  logoShadow: { marginBottom: 4, shadowColor: '#000', shadowOpacity: 0.35, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 8 },
   logoText: { fontSize: 36, fontWeight: '800', fontFamily: F.extrabold, color: '#fff', letterSpacing: 0.5 },
   tagline:  { fontSize: 13, fontFamily: F.regular, color: 'rgba(255,255,255,0.85)', letterSpacing: 0.8 },
 

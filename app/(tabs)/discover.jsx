@@ -340,7 +340,7 @@ export default function Discover() {
           <SafeAreaView style={s.headerSafe} edges={['top']}>
             <View style={s.header}>
               <View style={s.logoRow}>
-                <Image source={require('../../assets/logo-mark.png')} style={[s.logoImg, { tintColor: '#fff' }]} />
+                <LikeIcon size={22} color="#fff" />
                 <Text style={s.logo}>Matina</Text>
               </View>
               <View style={s.headerRight}>
@@ -632,7 +632,6 @@ const s = StyleSheet.create({
   header:      { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 18, paddingTop: 4 },
   headerRight: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   logoRow:     { flexDirection: 'row', alignItems: 'center', gap: 7 },
-  logoImg:     { width: 22, height: 22 },
   logo:        { fontSize: 19, fontWeight: '800', fontFamily: F.extrabold, color: '#fff' },
   counterPill: { backgroundColor: 'rgba(255,255,255,0.2)', borderRadius: 99, paddingHorizontal: 12, paddingVertical: 6 },
   counter:     { fontSize: 12, fontWeight: '700', fontFamily: F.bold, color: '#fff' },

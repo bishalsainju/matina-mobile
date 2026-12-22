@@ -5,9 +5,11 @@ import {
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { LinearGradient } from 'expo-linear-gradient'
+import { BlurView } from 'expo-blur'
 import { useRouter, useLocalSearchParams } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
 import { api } from '../src/api'
+import { CARD_GRADIENT } from '../src/colors'
 import { F } from '../src/fonts'
 
 const TOTAL_STEPS = 5
@@ -37,6 +39,15 @@ const INTEREST_OPTIONS = [
 ]
 
 // ─── Chip components ──────────────────────────────────────────────────────────
+function Chip({ active, label, onPress }) {
+  return (
+    <TouchableOpacity onPress={onPress} style={[c.chip, active && c.chipActive]}>
+      {active && <LinearGradient colors={CARD_GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={StyleSheet.absoluteFill} />}
+      <Text style={[c.chipText, active && c.chipTextActive]}>{label}</Text>
+    </TouchableOpacity>
+  )
+}
+
 function Chips({ options, values, onChange, single }) {
   function toggle(val) {
     if (single) return onChange(values.includes(val) ? [] : [val])
@@ -47,12 +58,7 @@ function Chips({ options, values, onChange, single }) {
       {options.map(opt => {
         const val   = typeof opt === 'string' ? opt : opt.value
         const label = typeof opt === 'string' ? opt : opt.label
-        const active = values.includes(val)
-        return (
-          <TouchableOpacity key={val} onPress={() => toggle(val)} style={[c.chip, active && c.chipActive]}>
-            <Text style={[c.chipText, active && c.chipTextActive]}>{label}</Text>
-          </TouchableOpacity>
-        )
+        return <Chip key={val} active={values.includes(val)} label={label} onPress={() => toggle(val)} />
       })}
     </View>
   )
@@ -65,14 +71,9 @@ function HScroll({ options, values, onChange }) {
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false}>
       <View style={c.chipRow}>
-        {options.map(val => {
-          const active = values.includes(val)
-          return (
-            <TouchableOpacity key={val} onPress={() => toggle(val)} style={[c.chip, active && c.chipActive]}>
-              <Text style={[c.chipText, active && c.chipTextActive]}>{val}</Text>
-            </TouchableOpacity>
-          )
-        })}
+        {options.map(val => (
+          <Chip key={val} active={values.includes(val)} label={val} onPress={() => toggle(val)} />
+        ))}
       </View>
     </ScrollView>
   )
@@ -150,7 +151,7 @@ export default function Onboarding() {
     <SafeAreaView style={s.root}>
       {/* Progress bar */}
       <View style={s.progressTrack}>
-        <View style={[s.progressFill, { width: `${progress * 100}%` }]} />
+        <LinearGradient colors={CARD_GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[s.progressFill, { width: `${progress * 100}%` }]} />
       </View>
 
       {/* Step counter + back */}
@@ -260,7 +261,7 @@ export default function Onboarding() {
           activeOpacity={0.85}
           style={!canProceed() && s.nextBtnDisabled}
         >
-          <LinearGradient colors={['#FF7A59', '#FF4D6D', '#C22A48']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.nextBtn}>
+          <LinearGradient colors={CARD_GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.nextBtn}>
             <Text style={s.nextBtnText}>
               {saving ? 'Saving…' : step === TOTAL_STEPS ? 'Finish & Explore 🎉' : 'Continue'}
             </Text>
@@ -279,13 +280,13 @@ const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#0D1B2A' },
 
   progressTrack: { height: 5, backgroundColor: 'rgba(255,255,255,0.12)' },
-  progressFill:  { height: 5, backgroundColor: '#FF4D6D', borderRadius: 99 },
+  progressFill:  { height: 5, borderRadius: 99 },
 
   topRow:   { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 12 },
-  backBtn:  { width: 36, alignItems: 'flex-start' },
+  backBtn:  { width: 52, alignItems: 'flex-start' },
   stepCount:{ fontSize: 13, fontWeight: '600', fontFamily: F.semibold, color: 'rgba(255,255,255,0.5)' },
-  skipBtn:  { width: 36, alignItems: 'flex-end' },
-  skipText: { fontSize: 14, fontFamily: F.medium, color: 'rgba(255,255,255,0.5)' },
+  skipBtn:  { width: 52, alignItems: 'flex-end' },
+  skipText: { fontSize: 14, fontFamily: F.medium, color: 'rgba(255,255,255,0.5)', flexShrink: 0 },
 
   body: { paddingHorizontal: 24, paddingTop: 12, paddingBottom: 24 },
 
@@ -299,7 +300,7 @@ const s = StyleSheet.create({
   bioInput: { height: 160, textAlignVertical: 'top' },
 
   footer:      { padding: 20, paddingTop: 12, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.12)', backgroundColor: '#0D1B2A' },
-  nextBtn:     { backgroundColor: '#FF4D6D', borderRadius: 14, paddingVertical: 16, alignItems: 'center', flexDirection: 'row', justifyContent: 'center' },
+  nextBtn:     { borderRadius: 14, paddingVertical: 16, alignItems: 'center', flexDirection: 'row', justifyContent: 'center', shadowColor: '#E31C5F', shadowOpacity: 0.35, shadowRadius: 10, elevation: 4 },
   nextBtnDisabled: { opacity: 0.4 },
   nextBtnText: { fontSize: 16, fontWeight: '700', fontFamily: F.bold, color: '#fff' },
 })
@@ -307,8 +308,8 @@ const s = StyleSheet.create({
 const c = StyleSheet.create({
   chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   chipRow:  { flexDirection: 'row', gap: 10, paddingBottom: 4 },
-  chip:     { borderRadius: 99, paddingHorizontal: 18, paddingVertical: 11, borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.12)', backgroundColor: 'rgba(255,255,255,0.05)' },
-  chipActive:     { backgroundColor: '#FF4D6D', borderColor: '#FF4D6D' },
+  chip:     { borderRadius: 99, paddingHorizontal: 18, paddingVertical: 11, borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.12)', backgroundColor: 'rgba(255,255,255,0.05)', overflow: 'hidden' },
+  chipActive:     { borderColor: 'transparent' },
   chipText:       { fontSize: 15, fontFamily: F.medium, color: 'rgba(255,255,255,0.75)' },
   chipTextActive: { color: '#fff', fontFamily: F.semibold },
 })
