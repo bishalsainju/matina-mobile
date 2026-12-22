@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { View, Text, TouchableOpacity, StyleSheet, Alert, Platform } from "react-native";
 import * as WebBrowser from "expo-web-browser";
 import * as Google from "expo-auth-session/providers/google";
+import { BlurView } from "expo-blur";
 import { Ionicons } from "@expo/vector-icons";
 
 // ─── OAuth credentials — fill these in after setting up your developer apps ──
@@ -93,6 +94,8 @@ export default function SocialButtons({ onAuth, loading }) {
           googlePrompt();
         }}
       >
+        <BlurView intensity={25} tint="light" style={StyleSheet.absoluteFill} />
+        <View style={s.btnTint} />
         <Ionicons name="logo-google" size={19} color="#EA4335" style={s.icon} />
         <Text style={s.btnText}>Continue with Google</Text>
       </TouchableOpacity>
@@ -105,6 +108,8 @@ export default function SocialButtons({ onAuth, loading }) {
           disabled={loading}
           onPress={() => fbPrompt()}
         >
+          <BlurView intensity={25} tint="light" style={StyleSheet.absoluteFill} />
+          <View style={s.btnTint} />
           <Ionicons
             name="logo-facebook"
             size={21}
@@ -152,8 +157,9 @@ const s = StyleSheet.create({
     borderRadius: 12,
     paddingVertical: 13,
     marginBottom: 12,
-    backgroundColor: "rgba(255,255,255,0.06)",
+    overflow: "hidden",
   },
+  btnTint: { ...StyleSheet.absoluteFillObject, backgroundColor: "rgba(255,255,255,0.08)" },
   icon: { marginRight: 10 },
   btnText: { fontSize: 15, fontWeight: "600", color: "#fff" },
 });
