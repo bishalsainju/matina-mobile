@@ -300,7 +300,7 @@ export default function Discover() {
 
   const profile  = profiles[index]
   const intent   = INTENT[profile?.intent] || INTENT.dating
-  const photoUri = profile?.photos?.[0]
+  const photoUri = profile?.photos?.[photoIndex] ?? profile?.photos?.[0]
 
   return (
     <View style={s.root}>
