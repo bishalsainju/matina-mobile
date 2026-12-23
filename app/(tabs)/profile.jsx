@@ -74,9 +74,7 @@ export default function Profile() {
       return
     }
     const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.Images,
-      allowsEditing: true,
-      aspect: [1, 1],
+      mediaTypes: ['images'],
       quality: 0.85,
     })
     if (!result.canceled && result.assets?.[0]) {

@@ -12,48 +12,66 @@ export const CLOUDINARY_CLOUD_NAME  = ''   // e.g. 'dxyz1234'
 const CLOUDINARY_UPLOAD_PRESET = '' // e.g. 'nephearts_unsigned'
 // ─────────────────────────────────────────────────────────────────────────────
 
-export default function PhotoGrid({ photos, onChange }) {
-  const [uploading, setUploading] = useState(null)
+const MAX_PHOTOS = 6
 
-  async function pickPhoto(index) {
+export default function PhotoGrid({ photos, onChange }) {
+  const [uploadingIndices, setUploadingIndices] = useState([])
+
+  async function pickPhotos() {
     const perm = await ImagePicker.requestMediaLibraryPermissionsAsync()
     if (!perm.granted) {
       Alert.alert('Permission needed', 'Allow access to your photo library to add pictures.')
       return
     }
+
+    const remainingSlots = MAX_PHOTOS - photos.length
+    if (remainingSlots <= 0) return
+
+    // No allowsEditing/aspect — that combination forces iOS to fall back to the
+    // old, much slower UIImagePickerController and also disables multi-select.
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ['images'],
-      allowsEditing: true,
-      aspect: [3, 4],
       quality: 0.8,
+      allowsMultipleSelection: true,
+      selectionLimit: remainingSlots,
     })
-    if (result.canceled) return
-    const uri = result.assets[0].uri
+    if (result.canceled || !result.assets?.length) return
+
+    const newUris = result.assets.map(a => a.uri)
+    const startIndex = photos.length
 
     if (!CLOUDINARY_CLOUD_NAME || !CLOUDINARY_UPLOAD_PRESET) {
-      // No Cloudinary — store local URI as placeholder so UI works
-      const updated = [...photos]
-      updated[index] = uri
-      onChange(updated)
+      // No Cloudinary — store local URIs as placeholders so UI works
+      onChange([...photos, ...newUris])
       return
     }
 
-    setUploading(index)
-    try {
-      const form = new FormData()
-      form.append('file', { uri, type: 'image/jpeg', name: 'photo.jpg' })
-      form.append('upload_preset', CLOUDINARY_UPLOAD_PRESET)
-      const res  = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`, { method: 'POST', body: form })
-      const data = await res.json()
-      if (!data.secure_url) throw new Error('Upload failed')
-      const updated = [...photos]
-      updated[index] = data.secure_url
-      onChange(updated)
-    } catch {
-      Alert.alert('Upload failed', 'Could not upload photo. Check your Cloudinary credentials.')
-    } finally {
-      setUploading(null)
-    }
+    onChange([...photos, ...newUris])
+    const newIndices = newUris.map((_, i) => startIndex + i)
+    setUploadingIndices(prev => [...prev, ...newIndices])
+
+    let anyFailed = false
+    await Promise.all(newUris.map(async (uri, i) => {
+      const targetIndex = startIndex + i
+      try {
+        const form = new FormData()
+        form.append('file', { uri, type: 'image/jpeg', name: 'photo.jpg' })
+        form.append('upload_preset', CLOUDINARY_UPLOAD_PRESET)
+        const res  = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`, { method: 'POST', body: form })
+        const data = await res.json()
+        if (!data.secure_url) throw new Error('Upload failed')
+        onChange(prev => {
+          const updated = [...prev]
+          updated[targetIndex] = data.secure_url
+          return updated
+        })
+      } catch {
+        anyFailed = true
+      } finally {
+        setUploadingIndices(prev => prev.filter(idx => idx !== targetIndex))
+      }
+    }))
+    if (anyFailed) Alert.alert('Upload failed', 'One or more photos could not be uploaded. Check your Cloudinary credentials.')
   }
 
   function removePhoto(index) {
@@ -62,7 +80,8 @@ export default function PhotoGrid({ photos, onChange }) {
     onChange(updated)
   }
 
-  const slots = Array.from({ length: 6 }, (_, i) => photos[i] ?? null)
+  const slots = Array.from({ length: MAX_PHOTOS }, (_, i) => photos[i] ?? null)
+  const isUploading = uploadingIndices.length > 0
 
   return (
     <View style={pg.grid}>
@@ -71,6 +90,9 @@ export default function PhotoGrid({ photos, onChange }) {
           {uri ? (
             <>
               <Image source={{ uri }} style={pg.image} />
+              {uploadingIndices.includes(i) && (
+                <View style={pg.uploadingOverlay}><ActivityIndicator size="small" color="#fff" /></View>
+              )}
               <TouchableOpacity style={pg.removeBtn} onPress={() => removePhoto(i)}>
                 <Ionicons name="close-circle" size={22} color="#fff" />
               </TouchableOpacity>
@@ -82,13 +104,11 @@ export default function PhotoGrid({ photos, onChange }) {
             </>
           ) : (
             <TouchableOpacity
-              style={[pg.addBtn, uploading === i && { opacity: 0.5 }]}
-              onPress={() => pickPhoto(i)}
-              disabled={uploading !== null}
+              style={[pg.addBtn, isUploading && { opacity: 0.5 }]}
+              onPress={pickPhotos}
+              disabled={isUploading}
             >
-              {uploading === i
-                ? <ActivityIndicator size="small" color="rgba(255,255,255,0.6)" />
-                : <Ionicons name="add" size={28} color="rgba(255,255,255,0.6)" />}
+              <Ionicons name="add" size={28} color="rgba(255,255,255,0.6)" />
             </TouchableOpacity>
           )}
         </View>
@@ -103,6 +123,7 @@ const pg = StyleSheet.create({
   image:         { width: '100%', height: '100%' },
   addBtn:        { flex: 1, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.22)', borderRadius: 14, borderStyle: 'dashed' },
   removeBtn:     { position: 'absolute', top: 4, right: 4, shadowColor: '#000', shadowOpacity: 0.4, shadowRadius: 4, elevation: 4 },
+  uploadingOverlay: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(13,27,42,0.55)', alignItems: 'center', justifyContent: 'center' },
   mainBadge:     { position: 'absolute', bottom: 6, left: 6, borderRadius: 99, paddingHorizontal: 8, paddingVertical: 3 },
   mainBadgeText: { color: '#fff', fontSize: 10, fontWeight: '700' },
 })
