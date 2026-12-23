@@ -303,7 +303,7 @@ const s = StyleSheet.create({
 
   upgradeBtnText: { color: '#fff', fontSize: 12, fontWeight: '700', fontFamily: F.bold },
 
-  listContent: { paddingHorizontal: 16, paddingBottom: 100 },
+  listContent: { paddingHorizontal: 16, paddingBottom: 130 },
 
   card:          { overflow: 'hidden', position: 'relative' },
   avatarInitial: { fontSize: 44, fontWeight: '800', fontFamily: F.extrabold, color: '#fff' },

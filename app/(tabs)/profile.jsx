@@ -281,7 +281,7 @@ function Detail({ icon, text }) {
 const s = StyleSheet.create({
   root:   { flex: 1, backgroundColor: '#0D1B2A' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#0D1B2A' },
-  scroll: { paddingBottom: 100 },
+  scroll: { paddingBottom: 130 },
 
   avatarSection: { alignItems: 'center', paddingTop: 28, paddingBottom: 4 },
   avatar:        { width: 108, height: 108, borderRadius: 54, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: 'rgba(255,255,255,0.2)' },

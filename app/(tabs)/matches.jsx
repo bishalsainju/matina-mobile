@@ -167,7 +167,7 @@ const s = StyleSheet.create({
   newCardOverlay:  { position: 'absolute', bottom: 0, left: 0, right: 0, paddingVertical: 8, paddingHorizontal: 6, backgroundColor: 'rgba(13,27,42,0.55)' },
   newName:         { fontSize: 12, fontWeight: '700', fontFamily: F.bold, color: '#fff', textAlign: 'center' },
 
-  listContent: { paddingBottom: 100 },
+  listContent: { paddingBottom: 130 },
   row:         { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, paddingVertical: 13 },
   avatar:      { width: 56, height: 56, alignItems: 'center', justifyContent: 'center', marginRight: 14 },
   avatarInitial: { fontSize: 22, fontWeight: '700', fontFamily: F.bold, color: '#fff' },

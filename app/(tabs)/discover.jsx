@@ -10,6 +10,7 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { useFocusEffect, useRouter } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
 import DiamondStamp from '../../components/DiamondStamp'
+import DislikeStamp from '../../components/DislikeStamp'
 import LikeIcon from '../../components/LikeIcon'
 import { GhostBtn, HeartBtn } from '../../components/SwipeButtons'
 import MatchModal from '../../components/MatchModal'
@@ -198,7 +199,11 @@ export default function Discover() {
 
   function commitSwipe(action) {
     if (action === 'photo_prev') { setPhotoIndex(i => Math.max(0, i - 1)); return }
-    if (action === 'photo_next') { setPhotoIndex(i => Math.min(2, i + 1)); return }
+    if (action === 'photo_next') {
+      const maxSlide = Math.max(3, profiles[index]?.photos?.length || 0) - 1
+      setPhotoIndex(i => Math.min(maxSlide, i + 1))
+      return
+    }
 
     if (action === 'super_like' && !canSuperLike) {
       Animated.spring(pan, { toValue: { x: 0, y: 0 }, useNativeDriver: false }).start()
@@ -301,7 +306,12 @@ export default function Discover() {
   const profile  = profiles[index]
   const intentList = Array.isArray(profile?.intent) ? profile.intent : (profile?.intent ? [profile.intent] : [])
   const intent   = INTENT[intentList[0]] || INTENT.dating
-  const photoUri = profile?.photos?.[photoIndex] ?? profile?.photos?.[0]
+  const photoCount  = profile?.photos?.length || 0
+  const slideCount  = Math.max(3, photoCount)
+  const clampedPhotoIndex = Math.min(photoIndex, Math.max(photoCount - 1, 0))
+  const photoUri = profile?.photos?.[clampedPhotoIndex]
+  const hasPhoto = !!photoUri
+  const captionType = photoIndex % 3
 
   return (
     <View style={s.root}>
@@ -347,16 +357,19 @@ export default function Discover() {
             )}
 
             {/* Swipe stamps — nested here (not as card siblings) so they travel
-                with the card's pan transform instead of staying fixed in place. */}
+                with the card's pan transform instead of staying fixed in place.
+                Gradient (the brand "velvet" look) when there's a real photo
+                behind them for contrast; plain white over the fallback avatar
+                gradient, same lesson learned on the login screen's logo. */}
             <Animated.View style={[s.stampTopLeft, { opacity: likeOpacity }]} pointerEvents="none">
-              <LikeIcon size={90} color="#fff" style={{ shadowColor: '#000', shadowOpacity: 0.35, shadowRadius: 12, shadowOffset: { width: 0, height: 6 } }} />
+              <LikeIcon size={130} gradient={hasPhoto} color="#fff" />
             </Animated.View>
             <Animated.View style={[s.stampTopRight, { opacity: passOpacity }]} pointerEvents="none">
-              <Text style={s.passStampText}>×</Text>
+              <DislikeStamp size={130} gradient={hasPhoto} color="#fff" />
             </Animated.View>
             {canSuperLike && (
               <Animated.View style={[s.stampBottomCenter, { opacity: superLikeOpacity }]} pointerEvents="none">
-                <DiamondStamp size={90} />
+                <DiamondStamp size={130} />
               </Animated.View>
             )}
           </Animated.View>
@@ -366,24 +379,18 @@ export default function Discover() {
 
           {/* Header — glassy, floats over the photo */}
           <SafeAreaView style={s.headerSafe} edges={['top']}>
-            <View style={s.header}>
-              <View style={s.logoRow}>
-                <LikeIcon size={22} color="#fff" />
-                <Text style={s.logo}>Matina</Text>
-              </View>
-              <View style={s.headerRight}>
-                <TouchableOpacity onPress={() => setShowLikesInfo(true)} style={s.counterPill}>
-                  <Text style={s.counter}>{counterText}</Text>
-                </TouchableOpacity>
-                <TouchableOpacity onPress={openFilters} style={s.filterBtn}>
-                  <Ionicons name="options-outline" size={16} color="#fff" />
-                </TouchableOpacity>
-              </View>
-            </View>
             <View style={s.photoDots}>
-              {[0, 1, 2].map(i => (
+              {Array.from({ length: slideCount }, (_, i) => (
                 <View key={i} style={[s.photoDot, i === photoIndex && s.photoDotActive]} />
               ))}
+            </View>
+            <View style={s.header}>
+              <TouchableOpacity onPress={() => setShowLikesInfo(true)} style={s.counterPill}>
+                <Text style={s.counter}>{counterText}</Text>
+              </TouchableOpacity>
+              <TouchableOpacity onPress={openFilters} style={s.filterBtn}>
+                <Ionicons name="options-outline" size={16} color="#fff" />
+              </TouchableOpacity>
             </View>
           </SafeAreaView>
 
@@ -400,15 +407,15 @@ export default function Discover() {
                 : <Ionicons name={intent.icon} size={18} color={intent.color} style={{ marginLeft: 8 }} />}
             </View>
 
-            {photoIndex === 0 && profile.city ? (
+            {captionType === 0 && profile.city ? (
               <Text style={s.location} numberOfLines={1}><Ionicons name="location" size={13} color="rgba(255,255,255,0.9)" /> {profile.city}{profile.country && !profile.city?.includes(profile.country) ? `, ${profile.country}` : ''}</Text>
             ) : null}
 
-            {photoIndex === 1 && profile.bio ? (
+            {captionType === 1 && profile.bio ? (
               <Text style={s.bio} numberOfLines={3}>{profile.bio}</Text>
             ) : null}
 
-            {photoIndex === 2 ? (
+            {captionType === 2 ? (
               <View style={s.chips}>
                 {profile.occupation && <Chip icon="briefcase-outline" text={profile.occupation} />}
                 {profile.education  && <Chip icon="school-outline"    text={profile.education} />}
@@ -422,7 +429,7 @@ export default function Discover() {
               {canUndo && <GhostBtn icon="arrow-undo" color="#FFD08A" onPress={undo} />}
               <GhostBtn icon="close" color="#fff" size onPress={() => commitSwipe('pass')} />
               {canSuperLike && <GhostBtn size onPress={() => commitSwipe('super_like')} renderIcon={sz => <DiamondStamp size={sz} />} />}
-              <HeartBtn onPress={() => commitSwipe('like')} />
+              <HeartBtn onPress={() => commitSwipe('like')} gradient={hasPhoto} />
             </View>
           </View>
         </View>
@@ -679,16 +686,13 @@ const s = StyleSheet.create({
   avatarInitial: { fontSize: 52, fontWeight: '800', fontFamily: F.extrabold, color: '#fff' },
 
   headerSafe:  { position: 'absolute', top: 0, left: 0, right: 0 },
-  header:      { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 18, paddingTop: 4 },
-  headerRight: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  logoRow:     { flexDirection: 'row', alignItems: 'center', gap: 7 },
-  logo:        { fontSize: 19, fontWeight: '800', fontFamily: F.extrabold, color: '#fff' },
+  header:      { flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', gap: 8, paddingHorizontal: 18, paddingTop: 10 },
   counterPill: { backgroundColor: 'rgba(255,255,255,0.2)', borderRadius: 99, paddingHorizontal: 12, paddingVertical: 6 },
   counter:     { fontSize: 12, fontWeight: '700', fontFamily: F.bold, color: '#fff' },
   filterBtn:   { width: 34, height: 34, borderRadius: 17, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' },
 
-  photoDots:      { flexDirection: 'row', gap: 4, paddingHorizontal: 18, marginTop: 10 },
-  photoDot:       { flex: 1, height: 2.5, borderRadius: 99, backgroundColor: 'rgba(255,255,255,0.32)' },
+  photoDots:      { flexDirection: 'row', justifyContent: 'center', gap: 4, marginTop: 6 },
+  photoDot:       { width: 16, height: 3, borderRadius: 99, backgroundColor: 'rgba(255,255,255,0.35)' },
   photoDotActive: { backgroundColor: '#fff' },
 
   verifiedBadge: { position: 'absolute', top: 80, right: 18 },
@@ -696,9 +700,8 @@ const s = StyleSheet.create({
   stampTopLeft:   { position: 'absolute', top: 100, left: 20 },
   stampTopRight:  { position: 'absolute', top: 100, right: 20 },
   stampBottomCenter: { position: 'absolute', bottom: '25%', left: 0, right: 0, alignItems: 'center' },
-  passStampText: { color: '#FFFFFF', fontWeight: '400', fontSize: 90, includeFontPadding: false, transform: [{ scaleY: 1.25 }], textShadowColor: 'rgba(0,0,0,0.6)', textShadowRadius: 16, textShadowOffset: { width: 0, height: 6 } },
 
-  infoOverlay: { position: 'absolute', bottom: 0, left: 0, right: 0, paddingHorizontal: 22, paddingTop: 110, paddingBottom: 30 },
+  infoOverlay: { position: 'absolute', bottom: 0, left: 0, right: 0, paddingHorizontal: 22, paddingTop: 110, paddingBottom: 130 },
   nameRow:     { flexDirection: 'row', alignItems: 'center' },
   name:        { fontSize: 30, fontWeight: '800', fontFamily: F.extrabold, color: '#fff', letterSpacing: -0.5 },
   age:         { fontSize: 30, fontWeight: '500', fontFamily: F.medium, color: 'rgba(255,255,255,0.8)' },

@@ -1,12 +1,15 @@
 import { Tabs, usePathname } from 'expo-router'
-import { View, Text, TouchableOpacity } from 'react-native'
+import { View, Text, TouchableOpacity, StyleSheet } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
+import { BlurView } from 'expo-blur'
+import { LinearGradient } from 'expo-linear-gradient'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import LikeIcon from '../../components/LikeIcon'
 import { F } from '../../src/fonts'
 
 const ACTIVE_COLOR   = '#FF4D6D'
 const INACTIVE_COLOR = 'rgba(255,255,255,0.5)'
+const BAR_RADIUS      = 32
 
 // Custom tabBarButton — gets the full tab-column width (unlike tabBarIcon,
 // which shrinks to an icon-only slot once tabBarShowLabel is false). Focus is
@@ -26,7 +29,7 @@ function TabButton({ routeName, label, renderIcon, onPress }) {
       <View
         style={{
           width: 90,
-          height: 60,
+          height: 56,
           alignItems: 'center',
           justifyContent: 'center',
           gap: 3,
@@ -41,6 +44,32 @@ function TabButton({ routeName, label, renderIcon, onPress }) {
   )
 }
 
+// Glossy/mirror-like floating pill — BlurView for the actual blur (tint color
+// itself is unreliable on this RN build, so paired with an explicit navy
+// overlay), a top-down white sheen for the "glass catching light" look, and a
+// hairline top highlight for a reflective glass edge.
+function TabBarBackground() {
+  return (
+    <View style={bar.wrap}>
+      <BlurView intensity={55} tint="dark" style={StyleSheet.absoluteFill} />
+      <View style={bar.tint} />
+      <LinearGradient
+        colors={['rgba(255,255,255,0.16)', 'rgba(255,255,255,0.02)']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 0, y: 0.6 }}
+        style={StyleSheet.absoluteFill}
+      />
+      <View style={bar.topHighlight} />
+    </View>
+  )
+}
+
+const bar = StyleSheet.create({
+  wrap:         { flex: 1, borderRadius: BAR_RADIUS, overflow: 'hidden' },
+  tint:         { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(13,27,42,0.5)' },
+  topHighlight: { position: 'absolute', top: 0, left: 16, right: 16, height: 1, backgroundColor: 'rgba(255,255,255,0.3)' },
+})
+
 export default function TabsLayout() {
   const insets = useSafeAreaInsets()
 
@@ -48,13 +77,22 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
+        tabBarBackground: () => <TabBarBackground />,
         tabBarStyle: {
-          backgroundColor: '#0D1B2A',
-          borderTopColor: 'rgba(255,255,255,0.1)',
-          borderTopWidth: 1,
-          height: 76 + insets.bottom,
-          paddingBottom: Math.max(insets.bottom, 10),
+          position: 'absolute',
+          left: 14,
+          right: 14,
+          bottom: Math.max(insets.bottom, 14),
+          height: 68,
+          borderRadius: BAR_RADIUS,
+          borderTopWidth: 0,
+          backgroundColor: 'transparent',
           paddingTop: 4,
+          elevation: 0,
+          shadowColor: '#000',
+          shadowOpacity: 0.35,
+          shadowRadius: 20,
+          shadowOffset: { width: 0, height: 10 },
         },
       }}
     >
