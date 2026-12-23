@@ -82,8 +82,8 @@ export default function TabsLayout() {
         tabBarBackground: () => <TabBarBackground />,
         tabBarStyle: {
           position: 'absolute',
-          left: 36,
-          right: 36,
+          left: 64,
+          right: 64,
           bottom: Math.max(insets.bottom, 14),
           height: 64,
           paddingTop: 8,
