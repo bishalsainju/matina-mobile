@@ -13,6 +13,7 @@ import { api } from '../../src/api'
 import { CARD_GRADIENT } from '../../src/colors'
 import LikeIcon from '../../components/LikeIcon'
 import GradientText from '../../components/GradientText'
+import VerifiedBadge from '../../components/VerifiedBadge'
 import { F } from '../../src/fonts'
 
 // Intent glyph — heart (dating), people (friendship), diamond (marriage). Same map as Discover.
@@ -130,9 +131,7 @@ export default function Profile() {
                 <Text style={s.avatarInitial}>{(profile.name || '?')[0]}</Text>
               </LinearGradient>
             )}
-            {!!profile.is_verified && (
-              <View style={s.verifiedBadge}><Text style={s.verifiedText}>✓</Text></View>
-            )}
+            {!!profile.is_verified && <VerifiedBadge size={26} style={s.verifiedBadge} />}
             <View style={s.cameraBtn}><Ionicons name="camera" size={12} color="#fff" /></View>
           </TouchableOpacity>
         </View>
@@ -275,8 +274,7 @@ const s = StyleSheet.create({
   avatar:        { width: 108, height: 108, borderRadius: 54, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: 'rgba(255,255,255,0.2)' },
   avatarPhoto:   { width: 108, height: 108, borderRadius: 54 },
   avatarInitial: { fontSize: 46, fontWeight: '700', fontFamily: F.bold, color: '#fff' },
-  verifiedBadge: { position: 'absolute', bottom: 2, right: 2, width: 26, height: 26, borderRadius: 13, backgroundColor: 'rgba(47,174,108,0.9)', alignItems: 'center', justifyContent: 'center', borderWidth: 2.5, borderColor: '#0D1B2A' },
-  verifiedText:  { color: '#fff', fontWeight: '700', fontFamily: F.bold, fontSize: 11 },
+  verifiedBadge: { position: 'absolute', bottom: 2, right: 2 },
   cameraBtn:     { position: 'absolute', bottom: 2, left: 2, width: 26, height: 26, borderRadius: 13, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#0D1B2A' },
 
   identity:   { alignItems: 'center', paddingHorizontal: 24, paddingTop: 14, paddingBottom: 18 },

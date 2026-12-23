@@ -9,6 +9,7 @@ import { Ionicons } from '@expo/vector-icons'
 import LikeIcon from '../../components/LikeIcon'
 import GradientText from '../../components/GradientText'
 import { GhostBtn, HeartBtn } from '../../components/SwipeButtons'
+import VerifiedBadge from '../../components/VerifiedBadge'
 import { LinearGradient } from 'expo-linear-gradient'
 import { BlurView } from 'expo-blur'
 import { api } from '../../src/api'
@@ -51,9 +52,7 @@ function PhotoSlider({ profile }) {
         {Array.from({ length: SLIDE_COUNT }).map((_, i) => <View key={i} style={[sl.dot, i === slide && sl.dotActive]} />)}
       </View>
 
-      {!!profile.is_verified && (
-        <View style={sl.verifiedBadge}><Ionicons name="checkmark" size={13} color="#fff" /></View>
-      )}
+      {!!profile.is_verified && <VerifiedBadge size={28} style={sl.verifiedBadge} />}
 
       {/* Name/age/intent + location overlaid on the photo, matching Discover's caption treatment */}
       <View style={sl.caption} pointerEvents="none">
@@ -86,7 +85,7 @@ const sl = StyleSheet.create({
   dotsRow:      { position: 'absolute', top: 56, left: 10, right: 10, flexDirection: 'row', gap: 4 },
   dot:          { flex: 1, height: 3, borderRadius: 99, backgroundColor: 'rgba(255,255,255,0.3)' },
   dotActive:    { backgroundColor: '#fff' },
-  verifiedBadge:{ position: 'absolute', top: 78, right: 14, width: 28, height: 28, borderRadius: 14, backgroundColor: 'rgba(47,174,108,0.95)', alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#0D1B2A' },
+  verifiedBadge:{ position: 'absolute', top: 78, right: 14 },
   caption:      { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 20, paddingTop: 70, paddingBottom: 20 },
   captionNameRow: { flexDirection: 'row', alignItems: 'center' },
   captionName:  { fontSize: 26, fontWeight: '800', fontFamily: F.extrabold, color: '#fff', letterSpacing: -0.4 },

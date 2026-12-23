@@ -15,6 +15,7 @@ import { GhostBtn, HeartBtn } from '../../components/SwipeButtons'
 import MatchModal from '../../components/MatchModal'
 import UpgradeModal from '../../components/UpgradeModal'
 import EmptyState from '../../components/EmptyState'
+import VerifiedBadge from '../../components/VerifiedBadge'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { api } from '../../src/api'
 import { CARD_GRADIENT } from '../../src/colors'
@@ -362,7 +363,7 @@ export default function Discover() {
             </View>
           </SafeAreaView>
 
-          {!!profile.is_verified && <View style={s.verifiedBadge}><Text style={s.verifiedTick}>✓</Text></View>}
+          {!!profile.is_verified && <VerifiedBadge size={24} ringColor="#fff" style={s.verifiedBadge} />}
 
           {/* Bottom overlay */}
           <View style={s.infoOverlay} pointerEvents="box-none">
@@ -658,8 +659,7 @@ const s = StyleSheet.create({
   photoDot:       { flex: 1, height: 2.5, borderRadius: 99, backgroundColor: 'rgba(255,255,255,0.32)' },
   photoDotActive: { backgroundColor: '#fff' },
 
-  verifiedBadge: { position: 'absolute', top: 80, right: 18, width: 24, height: 24, borderRadius: 12, backgroundColor: 'rgba(47,174,108,0.9)', alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: '#fff' },
-  verifiedTick:  { color: '#fff', fontWeight: '800', fontSize: 10 },
+  verifiedBadge: { position: 'absolute', top: 80, right: 18 },
 
   stampTopLeft:   { position: 'absolute', top: 100, left: 20 },
   stampTopRight:  { position: 'absolute', top: 100, right: 20 },
