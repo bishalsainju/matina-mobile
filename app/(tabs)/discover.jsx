@@ -708,7 +708,7 @@ const s = StyleSheet.create({
   chip:        { backgroundColor: 'rgba(255,255,255,0.2)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.3)', borderRadius: 99, paddingHorizontal: 10, paddingVertical: 5, flexDirection: 'row', alignItems: 'center', gap: 5 },
   chipText:    { fontSize: 12, fontFamily: F.semibold, color: '#fff' },
 
-  overlayButtons: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 16, marginTop: 22 },
+  overlayButtons: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 16, marginTop: 14 },
 
   toast:     { position: 'absolute', top: 100, alignSelf: 'center', backgroundColor: 'rgba(0,0,0,0.78)', paddingHorizontal: 20, paddingVertical: 10, borderRadius: 20, zIndex: 999 },
   toastText: { color: '#fff', fontWeight: '600', fontFamily: F.semibold, fontSize: 14 },
