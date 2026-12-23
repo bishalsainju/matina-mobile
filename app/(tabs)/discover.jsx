@@ -299,7 +299,8 @@ export default function Discover() {
   )
 
   const profile  = profiles[index]
-  const intent   = INTENT[profile?.intent] || INTENT.dating
+  const intentList = Array.isArray(profile?.intent) ? profile.intent : (profile?.intent ? [profile.intent] : [])
+  const intent   = INTENT[intentList[0]] || INTENT.dating
   const photoUri = profile?.photos?.[photoIndex] ?? profile?.photos?.[0]
 
   return (
@@ -394,7 +395,7 @@ export default function Discover() {
               <Text style={s.name} numberOfLines={1}>
                 {profile.name}<Text style={s.age}> {profile.age}</Text>
               </Text>
-              {profile?.intent === 'dating'
+              {intentList.includes('dating')
                 ? <LikeIcon size={18} color={intent.color} style={{ marginLeft: 8 }} />
                 : <Ionicons name={intent.icon} size={18} color={intent.color} style={{ marginLeft: 8 }} />}
             </View>
