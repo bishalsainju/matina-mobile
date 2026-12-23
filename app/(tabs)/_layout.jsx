@@ -48,7 +48,7 @@ function TabButton({ focused, label, renderIcon, onPress }) {
 // Fully custom tab bar — sized to hug its content (icons + labels) rather
 // than stretching edge to edge, so it reads as a compact floating pill
 // instead of a full-width bar with lots of dead space between tabs.
-function CustomTabBar({ state, navigation }) {
+function CustomTabBar({ state, emitter, navigateToTab }) {
   const insets = useSafeAreaInsets()
   return (
     <View pointerEvents="box-none" style={[bar.floatWrap, { bottom: Math.max(insets.bottom, 14) }]}>
@@ -73,8 +73,8 @@ function CustomTabBar({ state, navigation }) {
                 label={config.label}
                 renderIcon={config.renderIcon}
                 onPress={() => {
-                  const event = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true })
-                  if (!focused && !event.defaultPrevented) navigation.navigate(route.name)
+                  const event = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true })
+                  if (!focused && !event.defaultPrevented) navigateToTab(route.key)
                 }}
               />
             )
@@ -88,9 +88,9 @@ function CustomTabBar({ state, navigation }) {
 const bar = StyleSheet.create({
   floatWrap:  { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
   shadowWrap: { borderRadius: BAR_RADIUS, shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 18, shadowOffset: { width: 0, height: 8 }, elevation: 10 },
-  pill:       { flexDirection: 'row', alignItems: 'center', borderRadius: BAR_RADIUS, overflow: 'hidden', paddingHorizontal: 6, paddingVertical: 7 },
+  pill:       { flexDirection: 'row', alignItems: 'center', borderRadius: BAR_RADIUS, overflow: 'hidden', paddingHorizontal: 8, paddingVertical: 7, gap: 6 },
   tint:       { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(13,27,42,0.3)' },
-  btn:        { alignItems: 'center', justifyContent: 'center', gap: 2, paddingHorizontal: 13, paddingVertical: 2 },
+  btn:        { alignItems: 'center', justifyContent: 'center', gap: 2, paddingHorizontal: 16, paddingVertical: 2 },
   btnLabel:   { fontSize: 10 },
 })
 

@@ -698,7 +698,7 @@ const s = StyleSheet.create({
   stampTopRight:  { position: 'absolute', top: 100, right: 20 },
   stampBottomCenter: { position: 'absolute', bottom: '25%', left: 0, right: 0, alignItems: 'center' },
 
-  infoOverlay: { position: 'absolute', bottom: 0, left: 0, right: 0, paddingHorizontal: 22, paddingTop: 110, paddingBottom: 130 },
+  infoOverlay: { position: 'absolute', bottom: 0, left: 0, right: 0, paddingHorizontal: 22, paddingTop: 110, paddingBottom: 112 },
   nameRow:     { flexDirection: 'row', alignItems: 'center' },
   name:        { fontSize: 30, fontWeight: '800', fontFamily: F.extrabold, color: '#fff', letterSpacing: -0.5 },
   age:         { fontSize: 30, fontWeight: '500', fontFamily: F.medium, color: 'rgba(255,255,255,0.8)' },
