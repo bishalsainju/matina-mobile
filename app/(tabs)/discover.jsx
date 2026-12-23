@@ -56,6 +56,7 @@ export default function Discover() {
   const [myProfile,   setMyProfile]   = useState(null)
   const [matchedProfile, setMatchedProfile] = useState(null)
   const [showSuperLikeUpgrade, setShowSuperLikeUpgrade] = useState(false)
+  const [showDailyLimitUpgrade, setShowDailyLimitUpgrade] = useState(false)
 
   const [locationScope, setLocationScope] = useState('everywhere')
   const [filterCity,    setFilterCity]    = useState('')
@@ -268,10 +269,32 @@ export default function Discover() {
         body={tier === 'free'
           ? "You've used all 10 free likes today. Upgrade to Gold for 50 likes/day."
           : `You've used all ${limit} likes today. Check back tomorrow.`}
-      />
+      >
+        {tier !== 'diamond' && (
+          <TouchableOpacity activeOpacity={0.85} onPress={() => setShowDailyLimitUpgrade(true)} style={{ marginTop: 20 }}>
+            <LinearGradient colors={CARD_GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.oosRefreshBtn}>
+              <Ionicons name="flash" size={16} color="#fff" style={{ marginRight: 6 }} />
+              <Text style={s.oosRefreshBtnText}>Upgrade</Text>
+            </LinearGradient>
+          </TouchableOpacity>
+        )}
+      </EmptyState>
       <TouchableOpacity onPress={async () => { await AsyncStorage.removeItem('nh_daily'); setDailyCount(0) }}>
         <Text style={{ color: 'rgba(255,255,255,0.6)', marginTop: 16, fontSize: 13, fontFamily: F.regular }}>Reset (dev)</Text>
       </TouchableOpacity>
+      <UpgradeModal
+        visible={showDailyLimitUpgrade}
+        onClose={() => setShowDailyLimitUpgrade(false)}
+        icon="flash"
+        title="Daily Limit Reached"
+        message={tier === 'free' ? 'Upgrade to Gold for 50 likes/day — 5× more than the free limit.'
+          : tier === 'gold' ? 'Upgrade to Platinum for 150 likes/day plus Super Likes.'
+          : 'Upgrade to Diamond for unlimited likes every day.'}
+        features={tier === 'free' ? ['50 likes/day on Gold', 'Undo your last swipe', 'See who liked you on Platinum+']
+          : tier === 'gold' ? ['150 likes/day on Platinum', 'Super Likes', 'See who liked you']
+          : ['Unlimited likes', 'Unlimited Super Likes', 'Location filters']}
+        onUpgrade={() => { setShowDailyLimitUpgrade(false); router.push('/(tabs)/profile') }}
+      />
     </SafeAreaView>
   )
 
