@@ -4,13 +4,9 @@ import { LinearGradient } from 'expo-linear-gradient'
 import * as ImagePicker from 'expo-image-picker'
 import { Ionicons } from '@expo/vector-icons'
 import { CARD_GRADIENT } from './colors'
+import { uploadPhoto, CLOUDINARY_CLOUD_NAME } from './photoUpload'
 
-// ─── Cloudinary config — fill in after creating a free account ───────────────
-// https://cloudinary.com → Dashboard → Cloud name
-// Settings → Upload → Upload presets → Add unsigned preset
-export const CLOUDINARY_CLOUD_NAME  = ''   // e.g. 'dxyz1234'
-const CLOUDINARY_UPLOAD_PRESET = '' // e.g. 'nephearts_unsigned'
-// ─────────────────────────────────────────────────────────────────────────────
+export { CLOUDINARY_CLOUD_NAME }
 
 const MAX_PHOTOS = 6
 
@@ -40,12 +36,6 @@ export default function PhotoGrid({ photos, onChange }) {
     const newUris = result.assets.map(a => a.uri)
     const startIndex = photos.length
 
-    if (!CLOUDINARY_CLOUD_NAME || !CLOUDINARY_UPLOAD_PRESET) {
-      // No Cloudinary — store local URIs as placeholders so UI works
-      onChange([...photos, ...newUris])
-      return
-    }
-
     onChange([...photos, ...newUris])
     const newIndices = newUris.map((_, i) => startIndex + i)
     setUploadingIndices(prev => [...prev, ...newIndices])
@@ -54,15 +44,10 @@ export default function PhotoGrid({ photos, onChange }) {
     await Promise.all(newUris.map(async (uri, i) => {
       const targetIndex = startIndex + i
       try {
-        const form = new FormData()
-        form.append('file', { uri, type: 'image/jpeg', name: 'photo.jpg' })
-        form.append('upload_preset', CLOUDINARY_UPLOAD_PRESET)
-        const res  = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`, { method: 'POST', body: form })
-        const data = await res.json()
-        if (!data.secure_url) throw new Error('Upload failed')
+        const hostedUri = await uploadPhoto(uri)
         onChange(prev => {
           const updated = [...prev]
-          updated[targetIndex] = data.secure_url
+          updated[targetIndex] = hostedUri
           return updated
         })
       } catch {

@@ -11,6 +11,7 @@ import * as ImagePicker from 'expo-image-picker'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { api } from '../../src/api'
 import { CARD_GRADIENT } from '../../src/colors'
+import { uploadPhoto } from '../../src/photoUpload'
 import LikeIcon from '../../components/LikeIcon'
 import GradientText from '../../components/GradientText'
 import VerifiedBadge from '../../components/VerifiedBadge'
@@ -45,12 +46,11 @@ export default function Profile() {
   const [loading,      setLoading]      = useState(true)
   const [loadError,    setLoadError]    = useState(false)
   const [tier,         setTierState]    = useState('free')
-  const [profilePhoto, setProfilePhoto] = useState(null)
+  const [savingPhoto,  setSavingPhoto]  = useState(false)
 
   useFocusEffect(useCallback(() => {
     loadProfile()
     AsyncStorage.getItem('nh_tier').then(v => setTierState(v || 'free'))
-    AsyncStorage.getItem('nh_profile_photo').then(uri => { if (uri) setProfilePhoto(uri) })
   }, []))
 
   function loadProfile() {
@@ -77,10 +77,22 @@ export default function Profile() {
       mediaTypes: ['images'],
       quality: 0.85,
     })
-    if (!result.canceled && result.assets?.[0]) {
-      const uri = result.assets[0].uri
-      setProfilePhoto(uri)
-      await AsyncStorage.setItem('nh_profile_photo', uri)
+    if (result.canceled || !result.assets?.[0]) return
+
+    const localUri = result.assets[0].uri
+    const previousPhotos = profile.photos || []
+    setProfile(p => ({ ...p, photos: [localUri, ...previousPhotos.slice(1)] }))
+    setSavingPhoto(true)
+    try {
+      const hostedUri = await uploadPhoto(localUri)
+      const newPhotos = [hostedUri, ...previousPhotos.slice(1)]
+      await api.updateMe({ photos: newPhotos })
+      setProfile(p => ({ ...p, photos: newPhotos }))
+    } catch (e) {
+      setProfile(p => ({ ...p, photos: previousPhotos }))
+      Alert.alert('Could not save photo', e.message || 'Please try again.')
+    } finally {
+      setSavingPhoto(false)
     }
   }
 
@@ -115,19 +127,22 @@ export default function Profile() {
     .filter((v, i) => v && !(i > 0 && profile.city?.includes(v)))
     .join(', ')
   const completion  = completionPct(profile)
-  const firstPhoto  = profile.photos?.[0] || profilePhoto
+  const firstPhoto  = profile.photos?.[0]
 
   return (
     <SafeAreaView style={s.root}>
       <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
         <View style={s.avatarSection}>
-          <TouchableOpacity onPress={pickPhoto} activeOpacity={0.85}>
+          <TouchableOpacity onPress={pickPhoto} activeOpacity={0.85} disabled={savingPhoto}>
             {firstPhoto ? (
               <Image source={{ uri: firstPhoto }} style={s.avatarPhoto} />
             ) : (
               <LinearGradient colors={CARD_GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.avatar}>
                 <Text style={s.avatarInitial}>{(profile.name || '?')[0]}</Text>
               </LinearGradient>
+            )}
+            {savingPhoto && (
+              <View style={s.avatarSavingOverlay}><ActivityIndicator size="small" color="#fff" /></View>
             )}
             {!!profile.is_verified && <VerifiedBadge size={26} style={s.verifiedBadge} />}
             <View style={s.cameraBtn}><Ionicons name="camera" size={12} color="#fff" /></View>
@@ -271,6 +286,7 @@ const s = StyleSheet.create({
   avatarSection: { alignItems: 'center', paddingTop: 28, paddingBottom: 4 },
   avatar:        { width: 108, height: 108, borderRadius: 54, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: 'rgba(255,255,255,0.2)' },
   avatarPhoto:   { width: 108, height: 108, borderRadius: 54 },
+  avatarSavingOverlay: { position: 'absolute', top: 0, left: 0, width: 108, height: 108, borderRadius: 54, backgroundColor: 'rgba(13,27,42,0.55)', alignItems: 'center', justifyContent: 'center' },
   avatarInitial: { fontSize: 46, fontWeight: '700', fontFamily: F.bold, color: '#fff' },
   verifiedBadge: { position: 'absolute', bottom: 2, right: 2 },
   cameraBtn:     { position: 'absolute', bottom: 2, left: 2, width: 26, height: 26, borderRadius: 13, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#0D1B2A' },
