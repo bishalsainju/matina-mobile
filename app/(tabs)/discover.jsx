@@ -13,9 +13,11 @@ import DiamondStamp from '../../components/DiamondStamp'
 import LikeIcon from '../../components/LikeIcon'
 import { GhostBtn, HeartBtn } from '../../components/SwipeButtons'
 import MatchModal from '../../components/MatchModal'
+import UpgradeModal from '../../components/UpgradeModal'
+import EmptyState from '../../components/EmptyState'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { api } from '../../src/api'
-import { colors, CARD_GRADIENT } from '../../src/colors'
+import { CARD_GRADIENT } from '../../src/colors'
 import { F } from '../../src/fonts'
 
 // Tiny 26x26 dot tile tinted coral (#FF7A59, matches the logo mark's base tone) on
@@ -52,6 +54,7 @@ export default function Discover() {
   const [tier,        setTier]        = useState('free')
   const [myProfile,   setMyProfile]   = useState(null)
   const [matchedProfile, setMatchedProfile] = useState(null)
+  const [showSuperLikeUpgrade, setShowSuperLikeUpgrade] = useState(false)
 
   const [locationScope, setLocationScope] = useState('everywhere')
   const [filterCity,    setFilterCity]    = useState('')
@@ -197,7 +200,7 @@ export default function Discover() {
 
     if (action === 'super_like' && !canSuperLike) {
       Animated.spring(pan, { toValue: { x: 0, y: 0 }, useNativeDriver: false }).start()
-      showToast('Super Like requires Platinum or Diamond ⭐')
+      setShowSuperLikeUpgrade(true)
       return
     }
 
@@ -400,21 +403,25 @@ export default function Discover() {
         </View>
       ) : (
         <SafeAreaView style={s.oosContainer}>
-          <Text style={{ fontSize: 44 }}>🎉</Text>
-          <Text style={s.oosHead}>You've seen everyone!</Text>
-          <Text style={s.oosBody}>
-            {hasActiveFilters
+          <EmptyState
+            icon="sparkles"
+            title="You've seen everyone!"
+            body={hasActiveFilters
               ? 'No more profiles match your filters. Try widening them.'
               : 'Check back later for new profiles.'}
-          </Text>
-          {hasActiveFilters && (
-            <TouchableOpacity style={[s.upgradeBtn, s.outlineBtn]} onPress={openFilters}>
-              <Text style={[s.upgradeBtnText, { color: '#fff' }]}>Change Filters</Text>
+          >
+            {hasActiveFilters && (
+              <TouchableOpacity style={[s.oosOutlineBtn, { marginTop: 20 }]} onPress={openFilters} activeOpacity={0.85}>
+                <Text style={s.oosOutlineBtnText}>Change Filters</Text>
+              </TouchableOpacity>
+            )}
+            <TouchableOpacity activeOpacity={0.85} onPress={loadProfiles} style={{ marginTop: hasActiveFilters ? 12 : 20 }}>
+              <LinearGradient colors={CARD_GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.oosRefreshBtn}>
+                <Ionicons name="refresh" size={16} color="#fff" style={{ marginRight: 6 }} />
+                <Text style={s.oosRefreshBtnText}>Refresh</Text>
+              </LinearGradient>
             </TouchableOpacity>
-          )}
-          <TouchableOpacity style={[s.upgradeBtn, { marginTop: 10 }]} onPress={loadProfiles}>
-            <Text style={s.upgradeBtnText}>Refresh</Text>
-          </TouchableOpacity>
+          </EmptyState>
         </SafeAreaView>
       )}
 
@@ -554,6 +561,16 @@ export default function Discover() {
           router.push(`/chat?id=${p.user_id}&name=${encodeURIComponent(p.name)}&seed=${p.avatar_seed}`)
         }}
       />
+
+      <UpgradeModal
+        visible={showSuperLikeUpgrade}
+        onClose={() => setShowSuperLikeUpgrade(false)}
+        icon="diamond"
+        title="Super Like Locked"
+        message="Super Likes let you stand out instantly — upgrade to Platinum or Diamond to send them."
+        features={['Unlimited Super Likes', 'Stand out at the top of the deck', 'See who liked you']}
+        onUpgrade={() => { setShowSuperLikeUpgrade(false); router.push('/(tabs)/profile') }}
+      />
     </View>
   )
 }
@@ -664,12 +681,11 @@ const s = StyleSheet.create({
   toast:     { position: 'absolute', top: 100, alignSelf: 'center', backgroundColor: 'rgba(0,0,0,0.78)', paddingHorizontal: 20, paddingVertical: 10, borderRadius: 20, zIndex: 999 },
   toastText: { color: '#fff', fontWeight: '600', fontFamily: F.semibold, fontSize: 14 },
 
-  oosContainer: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32, backgroundColor: '#0D1B2A' },
-  oosHead:      { fontSize: 22, fontWeight: '700', fontFamily: F.bold, color: '#fff', marginBottom: 8, marginTop: 16, textAlign: 'center' },
-  oosBody:      { fontSize: 14, fontFamily: F.regular, color: 'rgba(255,255,255,0.6)', textAlign: 'center', marginBottom: 24, lineHeight: 20 },
-  upgradeBtn:     { backgroundColor: colors.primary, borderRadius: 12, paddingHorizontal: 32, paddingVertical: 14 },
-  outlineBtn:     { backgroundColor: 'transparent', borderWidth: 1.5, borderColor: '#fff', marginBottom: 0 },
-  upgradeBtnText: { color: '#fff', fontWeight: '700', fontFamily: F.bold, fontSize: 16 },
+  oosContainer:      { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32, backgroundColor: '#0D1B2A' },
+  oosOutlineBtn:     { borderRadius: 99, borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.3)', paddingHorizontal: 28, paddingVertical: 13 },
+  oosOutlineBtnText: { color: '#fff', fontWeight: '700', fontFamily: F.bold, fontSize: 15 },
+  oosRefreshBtn:     { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', borderRadius: 99, paddingHorizontal: 28, paddingVertical: 13, shadowColor: '#E31C5F', shadowOpacity: 0.35, shadowRadius: 12, elevation: 5 },
+  oosRefreshBtnText: { color: '#fff', fontWeight: '700', fontFamily: F.bold, fontSize: 15 },
 
   sheetScrim:  { flex: 1, backgroundColor: 'rgba(0,0,0,0.25)', justifyContent: 'flex-end' },
   sheet:       { borderTopLeftRadius: 26, borderTopRightRadius: 26, maxHeight: '88%', overflow: 'hidden' },
@@ -703,7 +719,7 @@ const s = StyleSheet.create({
   switchLabel:{ fontSize: 14.5, fontWeight: '600', fontFamily: F.semibold, color: '#fff', marginBottom: 2 },
   switchSub:  { fontSize: 11.5, fontFamily: F.regular, color: 'rgba(255,255,255,0.5)' },
 
-  applyBtn:      { backgroundColor: colors.primary, borderRadius: 14, paddingVertical: 15, alignItems: 'center' },
+  applyBtn:      { borderRadius: 14, paddingVertical: 15, alignItems: 'center' },
   applyBtnText:  { fontSize: 15, fontWeight: '700', fontFamily: F.bold, color: '#fff' },
 
   liTierRow:      { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 16 },

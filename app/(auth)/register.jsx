@@ -68,8 +68,6 @@ export default function Register() {
           {/* Glass form card */}
           <BlurView intensity={40} tint="dark" style={s.sheet}>
             <View style={s.sheetTint} />
-            <Text style={s.sheetTitle}>Create account</Text>
-
             <Text style={s.label}>Name</Text>
             <View style={s.inputWrap}>
               <BlurView intensity={30} tint="light" style={StyleSheet.absoluteFill} />
@@ -144,7 +142,6 @@ const s = StyleSheet.create({
 
   sheet:      { flex: 1, borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: 28, paddingTop: 32, overflow: 'hidden' },
   sheetTint:  { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(13,27,42,0.68)' },
-  sheetTitle: { fontSize: 24, fontWeight: '700', fontFamily: F.bold, color: '#fff', marginBottom: 24 },
 
   label: { fontSize: 13, fontWeight: '600', fontFamily: F.semibold, color: 'rgba(255,255,255,0.75)', marginBottom: 6 },
   inputWrap: {

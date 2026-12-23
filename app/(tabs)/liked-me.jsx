@@ -1,7 +1,7 @@
 import { useState, useCallback, useEffect } from 'react'
 import {
   View, Text, StyleSheet, TouchableOpacity,
-  FlatList, ActivityIndicator, useWindowDimensions, Modal,
+  FlatList, ActivityIndicator, useWindowDimensions,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useRouter, useFocusEffect } from 'expo-router'
@@ -14,6 +14,8 @@ import { CARD_GRADIENT } from '../../src/colors'
 import LikeIcon from '../../components/LikeIcon'
 import { GhostBtn, HeartBtn } from '../../components/SwipeButtons'
 import MatchModal from '../../components/MatchModal'
+import UpgradeModal from '../../components/UpgradeModal'
+import EmptyState from '../../components/EmptyState'
 import { F } from '../../src/fonts'
 
 function LikedMeCard({ item, index, cardWidth, cardHeight, canSeeLikes, onLike, onPass, onLockedTap }) {
@@ -98,36 +100,6 @@ function ILikedCard({ item, index, cardWidth, cardHeight }) {
   )
 }
 
-function UpgradeModal({ visible, onClose }) {
-  return (
-    <Modal visible={visible} animationType="slide" transparent presentationStyle="overFullScreen">
-      <View style={s.sheetScrim}>
-        <TouchableOpacity style={StyleSheet.absoluteFill} activeOpacity={1} onPress={onClose} />
-        <BlurView intensity={40} tint="dark" style={s.sheet}>
-          <View style={s.sheetTint} />
-          <View style={s.handle} />
-          <View style={s.sheetHeader}>
-            <View style={s.sheetHeaderSide} />
-            <Text style={s.sheetTitle}>Platinum Required</Text>
-            <TouchableOpacity onPress={onClose} hitSlop={16} style={s.sheetHeaderSide}>
-              <Ionicons name="close-circle" size={24} color="rgba(255,255,255,0.6)" />
-            </TouchableOpacity>
-          </View>
-          <View style={s.sheetBody}>
-            <View style={s.upgradeModalIconWrap}><Ionicons name="lock-closed" size={26} color="#fff" /></View>
-            <Text style={s.upgradeModalText}>Upgrade to Platinum or Diamond to see everyone who liked you</Text>
-            <TouchableOpacity activeOpacity={0.85} onPress={onClose}>
-              <LinearGradient colors={CARD_GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.upgradeModalBtn}>
-                <Ionicons name="flash" size={14} color="#fff" style={{ marginRight: 6 }} />
-                <Text style={s.upgradeModalBtnText}>Upgrade</Text>
-              </LinearGradient>
-            </TouchableOpacity>
-          </View>
-        </BlurView>
-      </View>
-    </Modal>
-  )
-}
 
 export default function LikedMe() {
   const router = useRouter()
@@ -203,9 +175,14 @@ export default function LikedMe() {
       <SafeAreaView style={s.root}>
         {TabBar}
         <View style={s.centerFlex}>
-          <View style={s.emptyIconWrap}><Ionicons name="heart-outline" size={28} color="#FF7A9E" /></View>
-          <Text style={s.emptyHead}>No likes yet</Text>
-          <Text style={s.emptyBody}>Keep swiping to get noticed!</Text>
+          <EmptyState icon="heart-outline" title="No likes yet" body="Keep swiping to get noticed!">
+            <TouchableOpacity activeOpacity={0.85} onPress={() => router.push('/(tabs)/discover')} style={{ marginTop: 20 }}>
+              <LinearGradient colors={CARD_GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.emptyBtn}>
+                <Ionicons name="flame" size={16} color="#fff" style={{ marginRight: 6 }} />
+                <Text style={s.emptyBtnText}>Start Swiping</Text>
+              </LinearGradient>
+            </TouchableOpacity>
+          </EmptyState>
         </View>
       </SafeAreaView>
     )
@@ -246,7 +223,13 @@ export default function LikedMe() {
             <LikedMeCard item={item} index={index} cardWidth={cardWidth} cardHeight={cardHeight} canSeeLikes={canSeeLikes} onLike={handleLike} onPass={handlePass} onLockedTap={() => setShowUpgrade(true)} />
           )}
         />
-        <UpgradeModal visible={showUpgrade} onClose={() => setShowUpgrade(false)} />
+        <UpgradeModal
+          visible={showUpgrade}
+          onClose={() => setShowUpgrade(false)}
+          message="Upgrade to Platinum or Diamond to see everyone who liked you"
+          features={['See everyone who liked you', 'Unlimited Super Likes', 'Priority in the deck']}
+          onUpgrade={() => { setShowUpgrade(false); router.push('/(tabs)/profile') }}
+        />
         <MatchModal
           myProfile={myProfile}
           profile={matchedProfile}
@@ -267,9 +250,14 @@ export default function LikedMe() {
     <SafeAreaView style={s.root}>
       {TabBar}
       <View style={s.centerFlex}>
-        <View style={s.emptyIconWrap}><Ionicons name="paper-plane-outline" size={26} color="#FF7A9E" /></View>
-        <Text style={s.emptyHead}>No sent likes yet</Text>
-        <Text style={s.emptyBody}>Start swiping to see your likes here.</Text>
+        <EmptyState icon="paper-plane-outline" title="No sent likes yet" body="Start swiping to see your likes here.">
+          <TouchableOpacity activeOpacity={0.85} onPress={() => router.push('/(tabs)/discover')} style={{ marginTop: 20 }}>
+            <LinearGradient colors={CARD_GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.emptyBtn}>
+              <Ionicons name="flame" size={16} color="#fff" style={{ marginRight: 6 }} />
+              <Text style={s.emptyBtnText}>Start Swiping</Text>
+            </LinearGradient>
+          </TouchableOpacity>
+        </EmptyState>
       </View>
     </SafeAreaView>
   )
@@ -313,19 +301,6 @@ const s = StyleSheet.create({
   bannerText:     { flex: 1, fontSize: 13, fontFamily: F.medium, color: 'rgba(255,255,255,0.75)' },
   upgradeBtn:     { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 7 },
 
-  sheetScrim:  { flex: 1, backgroundColor: 'rgba(0,0,0,0.25)', justifyContent: 'flex-end' },
-  sheet:       { borderTopLeftRadius: 26, borderTopRightRadius: 26, overflow: 'hidden' },
-  sheetTint:   { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(43,7,19,0.6)' },
-  handle:      { width: 40, height: 4, borderRadius: 99, backgroundColor: 'rgba(255,255,255,0.25)', alignSelf: 'center', marginTop: 12, marginBottom: 4 },
-  sheetHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.1)' },
-  sheetHeaderSide: { width: 60 },
-  sheetTitle:  { fontSize: 16.5, fontWeight: '700', fontFamily: F.bold, color: '#fff', textAlign: 'center' },
-  sheetBody:   { padding: 24, paddingTop: 20, alignItems: 'center' },
-
-  upgradeModalIconWrap: { width: 56, height: 56, borderRadius: 28, backgroundColor: 'rgba(255,255,255,0.1)', alignItems: 'center', justifyContent: 'center', marginBottom: 16 },
-  upgradeModalText:     { fontSize: 14.5, fontFamily: F.medium, color: 'rgba(255,255,255,0.85)', textAlign: 'center', lineHeight: 21, marginBottom: 22 },
-  upgradeModalBtn:      { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 28, paddingVertical: 13, minWidth: 180 },
-  upgradeModalBtnText:  { color: '#fff', fontSize: 15, fontWeight: '700', fontFamily: F.bold },
   upgradeBtnText: { color: '#fff', fontSize: 12, fontWeight: '700', fontFamily: F.bold },
 
   listContent: { paddingHorizontal: 16, paddingBottom: 100 },
@@ -345,7 +320,6 @@ const s = StyleSheet.create({
   actionRow:  { flexDirection: 'row', gap: 8, justifyContent: 'center' },
 
 
-  emptyIconWrap: { width: 64, height: 64, backgroundColor: 'rgba(255,255,255,0.06)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', alignItems: 'center', justifyContent: 'center', marginBottom: 18 },
-  emptyHead:   { fontSize: 20, fontWeight: '700', fontFamily: F.bold, color: '#fff', marginBottom: 8 },
-  emptyBody:   { fontSize: 14, fontFamily: F.regular, color: 'rgba(255,255,255,0.5)' },
+  emptyBtn:     { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', borderRadius: 99, paddingHorizontal: 22, paddingVertical: 13, shadowColor: '#E31C5F', shadowOpacity: 0.35, shadowRadius: 12, elevation: 5 },
+  emptyBtnText: { color: '#fff', fontSize: 14.5, fontWeight: '700', fontFamily: F.bold },
 })
