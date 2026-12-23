@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { Tabs, usePathname } from 'expo-router'
+import { Tabs } from 'expo-router'
 import { View, Text, TouchableOpacity, StyleSheet, Animated } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { BlurView } from 'expo-blur'
@@ -9,15 +9,19 @@ import LikeIcon from '../../components/LikeIcon'
 
 const ACTIVE_COLOR   = '#FF4D6D'
 const INACTIVE_COLOR = 'rgba(255,255,255,0.8)'
-const BAR_RADIUS      = 28
+const BAR_RADIUS      = 24
 
-// Custom tabBarButton — gets the full tab-column width (unlike tabBarIcon,
-// which shrinks to an icon-only slot once tabBarShowLabel is false). Focus is
-// read from the actual URL path via usePathname() rather than
-// accessibilityState.selected, which wasn't resolving reliably here.
-function TabButton({ routeName, label, renderIcon, onPress }) {
-  const pathname = usePathname()
-  const focused = pathname === routeName || (routeName === '/discover' && pathname === '/')
+// Per-route label + icon. Kept out of Tabs.Screen options so the bar can stay
+// a single fully-custom component — no default BottomTabBar underneath, so
+// there's no stray top border to fight.
+const TAB_CONFIG = {
+  discover:   { label: 'Discover', renderIcon: (color, focused) => <Ionicons name="sparkles" size={20} color={color} /> },
+  'liked-me': { label: 'Likes',    renderIcon: (color, focused) => <LikeIcon size={18} color={color} /> },
+  matches:    { label: 'Matches',  renderIcon: (color, focused) => <Ionicons name={focused ? 'chatbubbles' : 'chatbubbles-outline'} size={20} color={color} /> },
+  profile:    { label: 'Profile',  renderIcon: (color, focused) => <Ionicons name={focused ? 'person-circle' : 'person-circle-outline'} size={22} color={color} /> },
+}
+
+function TabButton({ focused, label, renderIcon, onPress }) {
   const color = focused ? ACTIVE_COLOR : INACTIVE_COLOR
   const scale = useRef(new Animated.Value(1)).current
 
@@ -30,131 +34,76 @@ function TabButton({ routeName, label, renderIcon, onPress }) {
   }, [focused])
 
   return (
-    <TouchableOpacity
-      onPress={onPress}
-      activeOpacity={0.7}
-      style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2 }}
-    >
+    <TouchableOpacity onPress={onPress} activeOpacity={0.7} style={bar.btn}>
       <Animated.View style={{ transform: [{ scale }] }}>
-        {renderIcon(color)}
+        {renderIcon(color, focused)}
       </Animated.View>
-      <Text numberOfLines={1} style={{ fontSize: 10, fontWeight: focused ? '700' : '500', color }}>
+      <Text numberOfLines={1} style={[bar.btnLabel, { color, fontWeight: focused ? '700' : '500' }]}>
         {label}
       </Text>
     </TouchableOpacity>
   )
 }
 
-// Glossy/mirror-like floating pill — BlurView for the actual blur (tint color
-// itself is unreliable on this RN build, so paired with an explicit, lightly
-// tinted navy overlay rather than a solid one, for a more see-through bar), a
-// top-down white sheen for the "glass catching light" look, and a hairline
-// top highlight for a reflective glass edge.
-function TabBarBackground() {
+// Fully custom tab bar — sized to hug its content (icons + labels) rather
+// than stretching edge to edge, so it reads as a compact floating pill
+// instead of a full-width bar with lots of dead space between tabs.
+function CustomTabBar({ state, navigation }) {
+  const insets = useSafeAreaInsets()
   return (
-    <View style={bar.wrap}>
-      <BlurView intensity={60} tint="dark" style={StyleSheet.absoluteFill} />
-      <View style={bar.tint} />
-      <LinearGradient
-        colors={['rgba(255,255,255,0.18)', 'rgba(255,255,255,0.02)']}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 0, y: 0.6 }}
-        style={StyleSheet.absoluteFill}
-      />
-      <View style={bar.topHighlight} />
+    <View pointerEvents="box-none" style={[bar.floatWrap, { bottom: Math.max(insets.bottom, 14) }]}>
+      <View style={bar.shadowWrap}>
+        <View style={bar.pill}>
+          <BlurView intensity={60} tint="dark" style={StyleSheet.absoluteFill} />
+          <View style={bar.tint} />
+          <LinearGradient
+            colors={['rgba(255,255,255,0.18)', 'rgba(255,255,255,0.02)']}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 0, y: 0.6 }}
+            style={StyleSheet.absoluteFill}
+          />
+          {state.routes.map((route, index) => {
+            const config = TAB_CONFIG[route.name]
+            if (!config) return null
+            const focused = state.index === index
+            return (
+              <TabButton
+                key={route.key}
+                focused={focused}
+                label={config.label}
+                renderIcon={config.renderIcon}
+                onPress={() => {
+                  const event = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true })
+                  if (!focused && !event.defaultPrevented) navigation.navigate(route.name)
+                }}
+              />
+            )
+          })}
+        </View>
+      </View>
     </View>
   )
 }
 
 const bar = StyleSheet.create({
-  wrap:         { flex: 1, borderRadius: BAR_RADIUS, overflow: 'hidden' },
-  tint:         { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(13,27,42,0.3)' },
-  topHighlight: { position: 'absolute', top: 0, left: 16, right: 16, height: 1, backgroundColor: 'rgba(255,255,255,0.32)' },
+  floatWrap:  { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
+  shadowWrap: { borderRadius: BAR_RADIUS, shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 18, shadowOffset: { width: 0, height: 8 }, elevation: 10 },
+  pill:       { flexDirection: 'row', alignItems: 'center', borderRadius: BAR_RADIUS, overflow: 'hidden', paddingHorizontal: 6, paddingVertical: 7 },
+  tint:       { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(13,27,42,0.3)' },
+  btn:        { alignItems: 'center', justifyContent: 'center', gap: 2, paddingHorizontal: 13, paddingVertical: 2 },
+  btnLabel:   { fontSize: 10 },
 })
 
 export default function TabsLayout() {
-  const insets = useSafeAreaInsets()
-
   return (
     <Tabs
-      screenOptions={{
-        headerShown: false,
-        tabBarBackground: () => <TabBarBackground />,
-        tabBarStyle: {
-          position: 'absolute',
-          left: 64,
-          right: 64,
-          bottom: Math.max(insets.bottom, 14),
-          height: 64,
-          paddingTop: 8,
-          paddingBottom: 6,
-          borderRadius: BAR_RADIUS,
-          borderTopWidth: 0,
-          backgroundColor: 'transparent',
-          elevation: 0,
-          shadowColor: '#000',
-          shadowOpacity: 0.3,
-          shadowRadius: 18,
-          shadowOffset: { width: 0, height: 8 },
-        },
-      }}
+      tabBar={props => <CustomTabBar {...props} />}
+      screenOptions={{ headerShown: false }}
     >
-      <Tabs.Screen
-        name="discover"
-        options={{
-          title: 'Discover',
-          tabBarButton: (props) => (
-            <TabButton
-              routeName="/discover"
-              label="Discover"
-              onPress={props.onPress}
-              renderIcon={color => <Ionicons name="sparkles" size={23} color={color} />}
-            />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="liked-me"
-        options={{
-          title: 'Likes',
-          tabBarButton: (props) => (
-            <TabButton
-              routeName="/liked-me"
-              label="Likes"
-              onPress={props.onPress}
-              renderIcon={color => <LikeIcon size={21} color={color} />}
-            />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="matches"
-        options={{
-          title: 'Matches',
-          tabBarButton: (props) => (
-            <TabButton
-              routeName="/matches"
-              label="Matches"
-              onPress={props.onPress}
-              renderIcon={color => <Ionicons name={color === ACTIVE_COLOR ? 'chatbubbles' : 'chatbubbles-outline'} size={23} color={color} />}
-            />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="profile"
-        options={{
-          title: 'Profile',
-          tabBarButton: (props) => (
-            <TabButton
-              routeName="/profile"
-              label="Profile"
-              onPress={props.onPress}
-              renderIcon={color => <Ionicons name={color === ACTIVE_COLOR ? 'person-circle' : 'person-circle-outline'} size={25} color={color} />}
-            />
-          ),
-        }}
-      />
+      <Tabs.Screen name="discover" options={{ title: 'Discover' }} />
+      <Tabs.Screen name="liked-me" options={{ title: 'Likes' }} />
+      <Tabs.Screen name="matches" options={{ title: 'Matches' }} />
+      <Tabs.Screen name="profile" options={{ title: 'Profile' }} />
     </Tabs>
   )
 }
