@@ -11,7 +11,6 @@ import GradientText from '../../components/GradientText'
 import { GhostBtn, HeartBtn } from '../../components/SwipeButtons'
 import VerifiedBadge from '../../components/VerifiedBadge'
 import { LinearGradient } from 'expo-linear-gradient'
-import { BlurView } from 'expo-blur'
 import { api } from '../../src/api'
 import { CARD_GRADIENT } from '../../src/colors'
 import { F } from '../../src/fonts'
@@ -162,7 +161,7 @@ export default function UserProfile() {
 
         {matched ? (
           <TouchableOpacity onPress={goToChat} activeOpacity={0.85}>
-            <LinearGradient colors={CARD_GRADIENT} style={s.msgBtn}>
+            <LinearGradient colors={CARD_GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.msgBtn}>
               <Ionicons name="chatbubble-outline" size={18} color="#fff" style={{ marginRight: 8 }} />
               <Text style={s.msgBtnText}>Send a message</Text>
             </LinearGradient>
@@ -174,7 +173,7 @@ export default function UserProfile() {
           </View>
         ) : !isFromLikedMe ? (
           <TouchableOpacity onPress={goToChat} activeOpacity={0.85}>
-            <LinearGradient colors={CARD_GRADIENT} style={s.msgBtn}>
+            <LinearGradient colors={CARD_GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.msgBtn}>
               <Ionicons name="chatbubble-outline" size={18} color="#fff" style={{ marginRight: 8 }} />
               <Text style={s.msgBtnText}>Send a message</Text>
             </LinearGradient>
@@ -230,14 +229,8 @@ const s = StyleSheet.create({
   errorText:   { fontSize: 15, fontFamily: F.regular, color: 'rgba(255,255,255,0.5)', marginTop: 12 },
 
   identity:   { alignItems: 'center', paddingHorizontal: 24, paddingTop: 18, paddingBottom: 16 },
-  name:       { fontSize: 24, fontWeight: '700', fontFamily: F.bold, color: '#fff', marginBottom: 4, letterSpacing: -0.3 },
-  locationRow:{ flexDirection: 'row', alignItems: 'center', marginBottom: 10 },
-  location:   { fontSize: 14, fontFamily: F.regular, color: 'rgba(255,255,255,0.5)' },
-  intents:    { flexDirection: 'row', gap: 8, flexWrap: 'wrap', justifyContent: 'center' },
-  intentChip: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: 'rgba(255,255,255,0.08)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)', borderRadius: 99, paddingHorizontal: 13, paddingVertical: 6 },
-  intentText: { fontSize: 13, fontFamily: F.semibold, color: '#fff', fontWeight: '600' },
 
-  msgBtn:      { marginHorizontal: 20, marginBottom: 16, paddingVertical: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', shadowColor: '#FF4D6D', shadowOpacity: 0.35, shadowRadius: 12, elevation: 5 },
+  msgBtn:      { marginHorizontal: 20, marginBottom: 16, paddingVertical: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', shadowColor: '#E31C5F', shadowOpacity: 0.35, shadowRadius: 12, elevation: 5 },
   msgBtnText:  { fontSize: 16, fontWeight: '700', fontFamily: F.bold, color: '#fff' },
   actionRow:   { flexDirection: 'row', gap: 20, justifyContent: 'center', alignItems: 'center', marginHorizontal: 20, marginBottom: 16 },
 

@@ -93,7 +93,7 @@ function ILikedCard({ item, index, cardWidth, cardHeight }) {
           <View style={s.cityRow}><Ionicons name="location" size={10} color="rgba(255,255,255,0.85)" /><Text style={s.realCity} numberOfLines={1}> {item.city}</Text></View>
         ) : null}
         {!!item.matched && (
-          <View style={s.matchedTagRow}><Ionicons name="checkmark-circle" size={12} color="#7BE0A0" /><Text style={s.matchedTag}> Matched</Text></View>
+          <View style={s.matchedTagRow}><Ionicons name="checkmark-circle" size={12} color="#34D399" /><Text style={s.matchedTag}> Matched</Text></View>
         )}
       </View>
     </TouchableOpacity>
@@ -202,8 +202,8 @@ export default function LikedMe() {
             <View style={s.headerSection}>
               {canSeeLikes ? (
                 <View style={[s.banner, s.bannerUnlocked]}>
-                  <View style={[s.bannerIconWrap, { backgroundColor: 'rgba(123,224,160,0.22)' }]}><Ionicons name="lock-open" size={18} color="#7BE0A0" /></View>
-                  <Text style={[s.bannerText, { color: '#7BE0A0', fontWeight: '700' }]}>{TIER_LABEL[tier] || 'Premium'} active — all profiles visible</Text>
+                  <View style={[s.bannerIconWrap, { backgroundColor: 'rgba(123,224,239,0.22)' }]}><Ionicons name="lock-open" size={18} color="#7BE0EF" /></View>
+                  <Text style={[s.bannerText, { color: '#7BE0EF', fontWeight: '700' }]}>{TIER_LABEL[tier] || 'Premium'} active — all profiles visible</Text>
                 </View>
               ) : (
                 <View style={s.banner}>
@@ -299,7 +299,7 @@ const s = StyleSheet.create({
   bannerUnlocked: { borderColor: 'rgba(123,224,160,0.4)' },
   bannerIconWrap: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center' },
   bannerText:     { flex: 1, fontSize: 13, fontFamily: F.medium, color: 'rgba(255,255,255,0.75)' },
-  upgradeBtn:     { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 7 },
+  upgradeBtn:     { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 7, borderRadius: 99 },
 
   upgradeBtnText: { color: '#fff', fontSize: 12, fontWeight: '700', fontFamily: F.bold },
 
@@ -314,7 +314,7 @@ const s = StyleSheet.create({
   cityRow:       { flexDirection: 'row', alignItems: 'center', marginBottom: 8 },
   realCity:      { fontSize: 11, fontFamily: F.regular, color: 'rgba(255,255,255,0.85)' },
   matchedTagRow: { flexDirection: 'row', alignItems: 'center', marginTop: 2 },
-  matchedTag:    { fontSize: 11, fontFamily: F.bold, color: '#7BE0A0', fontWeight: '700' },
+  matchedTag:    { fontSize: 11, fontFamily: F.bold, color: '#34D399', fontWeight: '700' },
   matchedBadge:  { position: 'absolute', top: 10, right: 10, width: 26, height: 26, backgroundColor: '#FF4D6D', alignItems: 'center', justifyContent: 'center', zIndex: 2 },
 
   actionRow:  { flexDirection: 'row', gap: 8, justifyContent: 'center' },

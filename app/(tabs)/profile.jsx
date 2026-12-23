@@ -166,7 +166,7 @@ export default function Profile() {
               <Text style={s.completionPct}>{completion}%</Text>
             </View>
             <View style={s.completionTrack}>
-              <LinearGradient colors={['#FF7A59', '#FF4D6D']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[s.completionFill, { width: `${completion}%` }]} />
+              <LinearGradient colors={CARD_GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[s.completionFill, { width: `${completion}%` }]} />
             </View>
             <Text style={s.completionHint}>A complete profile gets 3× more matches</Text>
           </View>

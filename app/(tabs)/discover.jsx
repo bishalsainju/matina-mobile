@@ -262,13 +262,13 @@ export default function Discover() {
 
   if (limit !== Infinity && dailyCount >= limit) return (
     <SafeAreaView style={s.center}>
-      <Text style={{ fontSize: 44 }}>✨</Text>
-      <Text style={s.oosHead}>Daily limit reached</Text>
-      <Text style={s.oosBody}>
-        {tier === 'free'
+      <EmptyState
+        icon="time-outline"
+        title="Daily limit reached"
+        body={tier === 'free'
           ? "You've used all 10 free likes today. Upgrade to Gold for 50 likes/day."
           : `You've used all ${limit} likes today. Check back tomorrow.`}
-      </Text>
+      />
       <TouchableOpacity onPress={async () => { await AsyncStorage.removeItem('nh_daily'); setDailyCount(0) }}>
         <Text style={{ color: 'rgba(255,255,255,0.6)', marginTop: 16, fontSize: 13, fontFamily: F.regular }}>Reset (dev)</Text>
       </TouchableOpacity>
@@ -489,7 +489,12 @@ export default function Discover() {
 
               <View style={s.sectionHeader}>
                 <Text style={[s.sectionLabel, { marginBottom: 0 }]}>Specific location</Text>
-                {!canLocFilter && <View style={s.diamondBadge}><Text style={s.diamondBadgeText}>💎 Diamond only</Text></View>}
+                {!canLocFilter && (
+                  <View style={s.diamondBadge}>
+                    <Ionicons name="diamond" size={10} color="#7BE0EF" style={{ marginRight: 4 }} />
+                    <Text style={s.diamondBadgeText}>Diamond only</Text>
+                  </View>
+                )}
               </View>
 
               <View style={[s.inputGroup, !canLocFilter && s.inputGroupLocked]}>
@@ -613,9 +618,12 @@ function LikesInfoBody({ tier, dailyCount, limit }) {
       </View>
       {tier !== 'diamond' && (
         <View style={s.liUpgradeCard}>
-          <Text style={s.liUpgradeTitle}>
-            {tier === 'free' ? '🚀 Get 5× more likes' : tier === 'gold' ? '✨ Get 3× more likes' : '💫 Go unlimited'}
-          </Text>
+          <View style={s.liUpgradeTitleRow}>
+            <Ionicons name={tier === 'free' ? 'trending-up' : tier === 'gold' ? 'flash' : 'infinite'} size={15} color="#E31C5F" style={{ marginRight: 6 }} />
+            <Text style={s.liUpgradeTitle}>
+              {tier === 'free' ? 'Get 5× more likes' : tier === 'gold' ? 'Get 3× more likes' : 'Go unlimited'}
+            </Text>
+          </View>
           <Text style={s.liUpgradeSub}>
             {tier === 'free' ? 'Upgrade to Gold for 50 likes/day'
               : tier === 'gold' ? 'Upgrade to Platinum for 150 likes/day + Super Like'
@@ -700,7 +708,7 @@ const s = StyleSheet.create({
 
   sectionLabel:  { fontSize: 11.5, fontWeight: '700', fontFamily: F.bold, color: 'rgba(255,255,255,0.55)', textTransform: 'uppercase', letterSpacing: 0.6, marginBottom: 12 },
   sectionHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 24, marginBottom: 12 },
-  diamondBadge:      { backgroundColor: 'rgba(123,224,239,0.18)', borderWidth: 1, borderColor: '#7BE0EF', borderRadius: 99, paddingHorizontal: 9, paddingVertical: 3 },
+  diamondBadge:      { flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(123,224,239,0.18)', borderWidth: 1, borderColor: '#7BE0EF', borderRadius: 99, paddingHorizontal: 9, paddingVertical: 3 },
   diamondBadgeText:  { fontSize: 10.5, fontWeight: '700', fontFamily: F.bold, color: '#7BE0EF' },
 
   scopeGrid:  { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
@@ -737,8 +745,9 @@ const s = StyleSheet.create({
   liInfiniteText:  { fontSize: 14, fontWeight: '700', fontFamily: F.bold },
   liReset:         { fontSize: 10.5, fontFamily: F.regular, color: 'rgba(255,255,255,0.4)' },
 
-  liUpgradeCard:  { backgroundColor: 'rgba(255,122,89,0.15)', borderRadius: 14, padding: 14, borderWidth: 1, borderColor: 'rgba(255,122,89,0.3)', marginBottom: 14 },
-  liUpgradeTitle: { fontSize: 13.5, fontWeight: '700', fontFamily: F.bold, color: '#fff', marginBottom: 4 },
+  liUpgradeCard:  { backgroundColor: 'rgba(227,28,95,0.12)', borderRadius: 14, padding: 14, borderWidth: 1, borderColor: 'rgba(227,28,95,0.3)', marginBottom: 14 },
+  liUpgradeTitleRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 4 },
+  liUpgradeTitle: { fontSize: 13.5, fontWeight: '700', fontFamily: F.bold, color: '#fff' },
   liUpgradeSub:   { fontSize: 12.5, fontFamily: F.regular, color: 'rgba(255,255,255,0.75)', lineHeight: 18 },
 
   devReset:     { alignSelf: 'center', paddingVertical: 8 },
