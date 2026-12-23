@@ -1,15 +1,15 @@
+import { useEffect, useRef } from 'react'
 import { Tabs, usePathname } from 'expo-router'
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native'
+import { View, Text, TouchableOpacity, StyleSheet, Animated } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { BlurView } from 'expo-blur'
 import { LinearGradient } from 'expo-linear-gradient'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import LikeIcon from '../../components/LikeIcon'
-import { F } from '../../src/fonts'
 
 const ACTIVE_COLOR   = '#FF4D6D'
-const INACTIVE_COLOR = 'rgba(255,255,255,0.5)'
-const BAR_RADIUS      = 32
+const INACTIVE_COLOR = 'rgba(255,255,255,0.8)'
+const BAR_RADIUS      = 28
 
 // Custom tabBarButton — gets the full tab-column width (unlike tabBarIcon,
 // which shrinks to an icon-only slot once tabBarShowLabel is false). Focus is
@@ -19,42 +19,44 @@ function TabButton({ routeName, label, renderIcon, onPress }) {
   const pathname = usePathname()
   const focused = pathname === routeName || (routeName === '/discover' && pathname === '/')
   const color = focused ? ACTIVE_COLOR : INACTIVE_COLOR
+  const scale = useRef(new Animated.Value(1)).current
+
+  useEffect(() => {
+    if (!focused) return
+    Animated.sequence([
+      Animated.spring(scale, { toValue: 1.18, speed: 30, bounciness: 10, useNativeDriver: true }),
+      Animated.spring(scale, { toValue: 1,    speed: 20, bounciness: 8,  useNativeDriver: true }),
+    ]).start()
+  }, [focused])
 
   return (
     <TouchableOpacity
       onPress={onPress}
       activeOpacity={0.7}
-      style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 4 }}
+      style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2 }}
     >
-      <View
-        style={{
-          width: 90,
-          height: 56,
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: 3,
-          borderRadius: 18,
-          backgroundColor: focused ? 'rgba(74,10,24,0.85)' : 'transparent',
-        }}
-      >
+      <Animated.View style={{ transform: [{ scale }] }}>
         {renderIcon(color)}
-        <Text numberOfLines={1} style={{ fontSize: 10, fontWeight: '600', fontFamily: F.semibold, color }}>{label}</Text>
-      </View>
+      </Animated.View>
+      <Text numberOfLines={1} style={{ fontSize: 10, fontWeight: focused ? '700' : '500', color }}>
+        {label}
+      </Text>
     </TouchableOpacity>
   )
 }
 
 // Glossy/mirror-like floating pill — BlurView for the actual blur (tint color
-// itself is unreliable on this RN build, so paired with an explicit navy
-// overlay), a top-down white sheen for the "glass catching light" look, and a
-// hairline top highlight for a reflective glass edge.
+// itself is unreliable on this RN build, so paired with an explicit, lightly
+// tinted navy overlay rather than a solid one, for a more see-through bar), a
+// top-down white sheen for the "glass catching light" look, and a hairline
+// top highlight for a reflective glass edge.
 function TabBarBackground() {
   return (
     <View style={bar.wrap}>
-      <BlurView intensity={55} tint="dark" style={StyleSheet.absoluteFill} />
+      <BlurView intensity={60} tint="dark" style={StyleSheet.absoluteFill} />
       <View style={bar.tint} />
       <LinearGradient
-        colors={['rgba(255,255,255,0.16)', 'rgba(255,255,255,0.02)']}
+        colors={['rgba(255,255,255,0.18)', 'rgba(255,255,255,0.02)']}
         start={{ x: 0, y: 0 }}
         end={{ x: 0, y: 0.6 }}
         style={StyleSheet.absoluteFill}
@@ -66,8 +68,8 @@ function TabBarBackground() {
 
 const bar = StyleSheet.create({
   wrap:         { flex: 1, borderRadius: BAR_RADIUS, overflow: 'hidden' },
-  tint:         { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(13,27,42,0.5)' },
-  topHighlight: { position: 'absolute', top: 0, left: 16, right: 16, height: 1, backgroundColor: 'rgba(255,255,255,0.3)' },
+  tint:         { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(13,27,42,0.3)' },
+  topHighlight: { position: 'absolute', top: 0, left: 16, right: 16, height: 1, backgroundColor: 'rgba(255,255,255,0.32)' },
 })
 
 export default function TabsLayout() {
@@ -80,19 +82,20 @@ export default function TabsLayout() {
         tabBarBackground: () => <TabBarBackground />,
         tabBarStyle: {
           position: 'absolute',
-          left: 14,
-          right: 14,
+          left: 36,
+          right: 36,
           bottom: Math.max(insets.bottom, 14),
-          height: 68,
+          height: 64,
+          paddingTop: 8,
+          paddingBottom: 6,
           borderRadius: BAR_RADIUS,
           borderTopWidth: 0,
           backgroundColor: 'transparent',
-          paddingTop: 4,
           elevation: 0,
           shadowColor: '#000',
-          shadowOpacity: 0.35,
-          shadowRadius: 20,
-          shadowOffset: { width: 0, height: 10 },
+          shadowOpacity: 0.3,
+          shadowRadius: 18,
+          shadowOffset: { width: 0, height: 8 },
         },
       }}
     >
@@ -105,7 +108,7 @@ export default function TabsLayout() {
               routeName="/discover"
               label="Discover"
               onPress={props.onPress}
-              renderIcon={color => <Ionicons name="sparkles" size={24} color={color} />}
+              renderIcon={color => <Ionicons name="sparkles" size={23} color={color} />}
             />
           ),
         }}
@@ -119,7 +122,7 @@ export default function TabsLayout() {
               routeName="/liked-me"
               label="Likes"
               onPress={props.onPress}
-              renderIcon={color => <LikeIcon size={22} color={color} />}
+              renderIcon={color => <LikeIcon size={21} color={color} />}
             />
           ),
         }}
@@ -133,7 +136,7 @@ export default function TabsLayout() {
               routeName="/matches"
               label="Matches"
               onPress={props.onPress}
-              renderIcon={color => <Ionicons name={color === ACTIVE_COLOR ? 'chatbubbles' : 'chatbubbles-outline'} size={24} color={color} />}
+              renderIcon={color => <Ionicons name={color === ACTIVE_COLOR ? 'chatbubbles' : 'chatbubbles-outline'} size={23} color={color} />}
             />
           ),
         }}
@@ -147,7 +150,7 @@ export default function TabsLayout() {
               routeName="/profile"
               label="Profile"
               onPress={props.onPress}
-              renderIcon={color => <Ionicons name={color === ACTIVE_COLOR ? 'person-circle' : 'person-circle-outline'} size={26} color={color} />}
+              renderIcon={color => <Ionicons name={color === ACTIVE_COLOR ? 'person-circle' : 'person-circle-outline'} size={25} color={color} />}
             />
           ),
         }}

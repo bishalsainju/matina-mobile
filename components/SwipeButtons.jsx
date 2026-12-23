@@ -17,15 +17,12 @@ export function GhostBtn({ icon, onPress, color, size, renderIcon }) {
 }
 
 // The like CTA — same glass treatment, warm pink tint + glow, brand heart mark.
-// `gradient` switches the mark to the full-color "velvet" fill (used when
-// there's a real photo behind it for contrast); otherwise it stays plain
-// white, same contrast rule as everywhere else gradient/white is conditional.
-export function HeartBtn({ onPress, size, gradient }) {
+export function HeartBtn({ onPress, size, color = '#fff' }) {
   return (
     <TouchableOpacity onPress={onPress} activeOpacity={0.85} style={[s.heartBtn, size && s.heartBtnLg]}>
       <BlurView intensity={30} tint="light" style={StyleSheet.absoluteFill} />
       <View style={s.heartBtnTint} />
-      <LikeIcon size={size ? 24 : 29} color="#fff" gradient={gradient} />
+      <LikeIcon size={size ? 24 : 29} color={color} />
     </TouchableOpacity>
   )
 }

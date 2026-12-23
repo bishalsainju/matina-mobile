@@ -365,7 +365,7 @@ export default function Discover() {
               <LikeIcon size={130} gradient={hasPhoto} color="#fff" />
             </Animated.View>
             <Animated.View style={[s.stampTopRight, { opacity: passOpacity }]} pointerEvents="none">
-              <DislikeStamp size={130} gradient={hasPhoto} color="#fff" />
+              <DislikeStamp size={130} color="#fff" />
             </Animated.View>
             {canSuperLike && (
               <Animated.View style={[s.stampBottomCenter, { opacity: superLikeOpacity }]} pointerEvents="none">
@@ -374,17 +374,15 @@ export default function Discover() {
             )}
           </Animated.View>
 
-          {/* Top scrim so header/status text stays legible */}
-          <View style={s.topScrim} pointerEvents="none" />
 
           {/* Header — glassy, floats over the photo */}
           <SafeAreaView style={s.headerSafe} edges={['top']}>
-            <View style={s.photoDots}>
-              {Array.from({ length: slideCount }, (_, i) => (
-                <View key={i} style={[s.photoDot, i === photoIndex && s.photoDotActive]} />
-              ))}
-            </View>
             <View style={s.header}>
+              <View style={s.photoDots} pointerEvents="none">
+                {Array.from({ length: slideCount }, (_, i) => (
+                  <View key={i} style={[s.photoDot, i === photoIndex && s.photoDotActive]} />
+                ))}
+              </View>
               <TouchableOpacity onPress={() => setShowLikesInfo(true)} style={s.counterPill}>
                 <Text style={s.counter}>{counterText}</Text>
               </TouchableOpacity>
@@ -429,7 +427,7 @@ export default function Discover() {
               {canUndo && <GhostBtn icon="arrow-undo" color="#FFD08A" onPress={undo} />}
               <GhostBtn icon="close" color="#fff" size onPress={() => commitSwipe('pass')} />
               {canSuperLike && <GhostBtn size onPress={() => commitSwipe('super_like')} renderIcon={sz => <DiamondStamp size={sz} />} />}
-              <HeartBtn onPress={() => commitSwipe('like')} gradient={hasPhoto} />
+              <HeartBtn onPress={() => commitSwipe('like')} color="#E31C5F" />
             </View>
           </View>
         </View>
@@ -681,17 +679,16 @@ const s = StyleSheet.create({
 
   card:        { flex: 1, position: 'relative', overflow: 'hidden' },
   dotOverlay:  { ...StyleSheet.absoluteFillObject, opacity: 0.12 },
-  topScrim:    { position: 'absolute', top: 0, left: 0, right: 0, height: 130, backgroundColor: 'rgba(13,27,42,0.55)' },
   avatarInner:   { width: 126, height: 126, borderRadius: 63, borderWidth: 2.5, borderColor: 'rgba(255,255,255,0.55)', alignItems: 'center', justifyContent: 'center' },
   avatarInitial: { fontSize: 52, fontWeight: '800', fontFamily: F.extrabold, color: '#fff' },
 
   headerSafe:  { position: 'absolute', top: 0, left: 0, right: 0 },
-  header:      { flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', gap: 8, paddingHorizontal: 18, paddingTop: 10 },
+  header:      { flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', gap: 8, paddingHorizontal: 18, paddingTop: 10, height: 44 },
   counterPill: { backgroundColor: 'rgba(255,255,255,0.2)', borderRadius: 99, paddingHorizontal: 12, paddingVertical: 6 },
   counter:     { fontSize: 12, fontWeight: '700', fontFamily: F.bold, color: '#fff' },
   filterBtn:   { width: 34, height: 34, borderRadius: 17, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' },
 
-  photoDots:      { flexDirection: 'row', justifyContent: 'center', gap: 4, marginTop: 6 },
+  photoDots:      { position: 'absolute', top: 10, left: 0, right: 0, bottom: 0, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 4 },
   photoDot:       { width: 16, height: 3, borderRadius: 99, backgroundColor: 'rgba(255,255,255,0.35)' },
   photoDotActive: { backgroundColor: '#fff' },
 
