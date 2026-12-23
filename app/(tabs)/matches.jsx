@@ -11,6 +11,7 @@ import { LinearGradient } from 'expo-linear-gradient'
 import { api } from '../../src/api'
 import { CARD_GRADIENT } from '../../src/colors'
 import { F } from '../../src/fonts'
+import EmptyState from '../../components/EmptyState'
 
 function timeAgo(ts) {
   if (!ts) return ''
@@ -55,9 +56,14 @@ export default function Matches() {
 
   if (matches.length === 0) return (
     <SafeAreaView style={s.center}>
-      <View style={s.emptyIconWrap}><Ionicons name="heart-outline" size={28} color="#FF7A9E" /></View>
-      <Text style={s.emptyHead}>No matches yet</Text>
-      <Text style={s.emptyBody}>Keep swiping — your first match is close!</Text>
+      <EmptyState icon="heart-outline" title="No matches yet" body="Keep swiping — your first match is close!">
+        <TouchableOpacity activeOpacity={0.85} onPress={() => router.push('/(tabs)/discover')} style={{ marginTop: 20 }}>
+          <LinearGradient colors={CARD_GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.emptyBtn}>
+            <Ionicons name="flame" size={16} color="#fff" style={{ marginRight: 6 }} />
+            <Text style={s.emptyBtnText}>Start Swiping</Text>
+          </LinearGradient>
+        </TouchableOpacity>
+      </EmptyState>
     </SafeAreaView>
   )
 
@@ -149,9 +155,8 @@ const s = StyleSheet.create({
   root:   { flex: 1, backgroundColor: '#0D1B2A' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, backgroundColor: '#0D1B2A' },
 
-  emptyIconWrap: { width: 64, height: 64, backgroundColor: 'rgba(255,255,255,0.06)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', alignItems: 'center', justifyContent: 'center', marginBottom: 18 },
-  emptyHead: { fontSize: 20, fontWeight: '700', fontFamily: F.bold, color: '#fff', marginBottom: 6 },
-  emptyBody: { fontSize: 14, fontFamily: F.regular, color: 'rgba(255,255,255,0.5)', textAlign: 'center', lineHeight: 20 },
+  emptyBtn:     { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', borderRadius: 99, paddingHorizontal: 22, paddingVertical: 13, shadowColor: '#E31C5F', shadowOpacity: 0.35, shadowRadius: 12, elevation: 5 },
+  emptyBtnText: { color: '#fff', fontSize: 14.5, fontWeight: '700', fontFamily: F.bold },
 
   sectionLabel: { fontSize: 11.5, fontWeight: '700', fontFamily: F.bold, color: 'rgba(255,255,255,0.5)', textTransform: 'uppercase', letterSpacing: 0.7, paddingHorizontal: 20, marginBottom: 12, marginTop: 20 },
 
